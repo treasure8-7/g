@@ -1,0 +1,4464 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>♡ 推しBLドラマ＆キャラ図鑑 ♡</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Webフォント（Noto Sans JP / Inter） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* カラーテーマおよびグラスモーフィズムカード定義 */
+    :root {
+      --bg-base: #fff7fb;
+      --bg-grad: radial-gradient(circle at top left, #ffeef6 0%, #f5efff 52%, #fffaf2 100%);
+      --card-surface: rgba(255, 255, 255, 0.92);
+      --border-soft: rgba(244, 114, 182, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-grad);
+      color: #2c1e3a;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    .glass-card {
+      background: var(--card-surface);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 10px 26px -12px rgba(139, 92, 246, 0.16);
+    }
+
+    .soft-pill {
+      background: linear-gradient(90deg, rgba(251, 207, 232, 0.58), rgba(221, 214, 254, 0.58));
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #ff6fa5 0%, #8b5cf6 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -6px rgba(236, 72, 153, 0.55);
+      border-color: transparent;
+    }
+
+    .tab-inactive {
+      background: rgba(255, 255, 255, 0.85);
+      color: #5a4c70;
+      border: 1.5px solid rgba(244, 114, 182, 0.25);
+    }
+
+    .tab-inactive:hover {
+      background: #fff0f7;
+      color: #c2185b;
+      border-color: #f472b6;
+    }
+
+    .filter-chip {
+      border: 1.5px solid rgba(244, 114, 182, 0.28);
+      background: #ffffff;
+      color: #4d3f61;
+      transition: all 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: #f472b6;
+      background: #fff3f9;
+    }
+
+    .filter-chip.active {
+      background: #ffe0ee;
+      color: #be185d;
+      border-color: #ec4899;
+      font-weight: 700;
+    }
+
+    /* キャラ図鑑から作品図鑑へジャンプした際のハイライト演出 */
+    @keyframes dramaJumpPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.72), 0 12px 28px -10px rgba(139, 92, 246, 0.35);
+        transform: translateY(-2px) scale(1.01);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(168, 85, 247, 0.22), 0 16px 32px -10px rgba(236, 72, 153, 0.45);
+        transform: translateY(-3px) scale(1.015);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(236, 72, 153, 0), 0 10px 26px -12px rgba(139, 92, 246, 0.16);
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .drama-jump-highlight {
+      border-color: #ec4899 !important;
+      background: linear-gradient(145deg, rgba(255, 240, 248, 0.98), rgba(245, 238, 255, 0.98)) !important;
+      animation: dramaJumpPulse 1.35s ease-in-out 2;
+    }
+
+    /* トースト通知スタイル */
+    .toast-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 20px);
+      background: rgba(44, 30, 58, 0.94);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 70;
+      box-shadow: 0 10px 25px -6px rgba(44, 30, 58, 0.45);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast-bar.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* 横スクロールタブのスクロールバー非表示 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-pink-200/70 shadow-2xs">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <!-- アプリタイトル＆モバイル操作ボタン -->
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg sm:text-2xl font-extrabold bg-gradient-to-r from-pink-600 via-fuchsia-600 to-violet-600 bg-clip-text text-transparent">
+                ♡ 推しBLドラマ＆キャラ図鑑 ♡
+              </h1>
+              <p class="text-[11px] sm:text-xs text-purple-600 font-medium">
+                作品・メインキャラ・サブキャラ図鑑＆8問推し診断
+              </p>
+            </div>
+
+            <!-- モバイル用ユーティリティボタン -->
+            <div class="flex lg:hidden items-center gap-1.5">
+              <button
+                type="button"
+                onclick="openHistoryModal()"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition"
+              >
+                履歴(<span id="history-count-mobile">0</span>)
+              </button>
+              <button
+                type="button"
+                onclick="resetAllFilters()"
+                class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100 transition"
+              >
+                リセット
+              </button>
+            </div>
+          </div>
+
+          <!-- グローバル検索＆デスクトップ操作ボタン群 -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="relative flex-1 sm:w-64 md:w-72">
+              <input
+                id="global-search-input"
+                type="text"
+                placeholder="作品・キャラ・キャスト・タグを検索..."
+                aria-label="全体検索"
+                class="w-full pl-3.5 pr-8 py-2 rounded-2xl bg-pink-50/70 border border-pink-200 text-xs sm:text-sm focus:outline-none focus:border-purple-400 focus:bg-white transition"
+              />
+              <button
+                id="clear-search-btn"
+                type="button"
+                onclick="clearGlobalSearch()"
+                aria-label="検索をクリア"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-purple-500 hover:text-pink-600 font-bold text-sm"
+              >
+                ×
+              </button>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-2">
+              <button
+                type="button"
+                onclick="openHistoryModal()"
+                class="px-3 py-2 rounded-2xl text-xs font-bold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition whitespace-nowrap"
+              >
+                診断履歴（<span id="history-count-desktop">0</span>）
+              </button>
+              <button
+                type="button"
+                onclick="runTestPlay()"
+                class="px-3 py-2 rounded-2xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition whitespace-nowrap"
+              >
+                テスト検証
+              </button>
+              <button
+                type="button"
+                onclick="resetAllFilters()"
+                class="px-3 py-2 rounded-2xl text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100 transition whitespace-nowrap"
+              >
+                条件リセット
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- メインタブナビゲーション -->
+        <nav aria-label="メインメニュー" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button id="tab-dramas" type="button" onclick="switchTab('dramas')" class="tab-btn tab-active px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            BL作品図鑑
+          </button>
+          <button id="tab-main-chars" type="button" onclick="switchTab('main-chars')" class="tab-btn tab-inactive px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            メインキャラ図鑑
+          </button>
+          <button id="tab-sub-chars" type="button" onclick="switchTab('sub-chars')" class="tab-btn tab-inactive px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            サブキャラ図鑑
+          </button>
+          <button id="tab-char-quiz" type="button" onclick="switchTab('char-quiz')" class="tab-btn tab-inactive px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            推しキャラ診断（8問）
+          </button>
+          <button id="tab-drama-quiz" type="button" onclick="switchTab('drama-quiz')" class="tab-btn tab-inactive px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            推し作品診断（8問）
+          </button>
+          <button id="tab-add-drama" type="button" onclick="switchTab('add-drama')" class="tab-btn tab-inactive px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            作品を追加
+          </button>
+          <button id="tab-favorites" type="button" onclick="switchTab('favorites')" class="tab-btn tab-inactive px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition">
+            ★推しリスト
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+      <!-- 1. BL作品図鑑 -->
+      <section id="section-dramas" class="space-y-4">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">BL作品図鑑</h2>
+              <p id="dramas-count-label" class="text-xs sm:text-sm text-purple-600 mt-0.5"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
+              <input
+                id="drama-cast-search"
+                type="text"
+                placeholder="キャスト名検索"
+                aria-label="作品キャスト名検索"
+                class="px-3 py-2 rounded-xl bg-pink-50/60 border border-pink-200 text-xs sm:text-sm focus:outline-none focus:border-purple-400 focus:bg-white"
+              />
+              <!-- BL作品図鑑のグループ名検索はセレクト選択 -->
+              <select
+                id="drama-group-search"
+                onchange="onDramaGroupSelectChange(this.value)"
+                aria-label="作品グループ名選択"
+                class="px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs sm:text-sm text-purple-900 focus:outline-none focus:border-pink-400"
+              >
+                <option value="">すべてのグループ</option>
+              </select>
+              <select
+                id="drama-period-filter"
+                onchange="renderDramas()"
+                aria-label="放送時期・枠で絞り込み"
+                class="px-3 py-2 rounded-xl bg-white border border-pink-200 text-xs sm:text-sm text-purple-900 focus:outline-none focus:border-purple-400"
+              >
+                <option value="">すべての時期・枠</option>
+                <option value="2026年秋">2026年秋</option>
+                <option value="2026年夏">2026年夏</option>
+                <option value="2026年">2026年</option>
+                <option value="2025年">2025年</option>
+                <option value="2020〜2024年">2020〜2024年</option>
+                <option value="2019年以前">2019年以前</option>
+                <option value="深夜枠">深夜枠</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ジャンル・タグ絞り込みチップ -->
+          <div id="drama-tag-chips" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+        </div>
+
+        <div id="dramas-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- 2. メインキャラ図鑑 -->
+      <section id="section-main-chars" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">メインキャラ図鑑</h2>
+              <p id="main-chars-count-label" class="text-xs sm:text-sm text-purple-600 mt-0.5"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
+              <input
+                id="main-cast-search"
+                type="text"
+                placeholder="キャスト名検索"
+                aria-label="メインキャラキャスト名検索"
+                class="px-3 py-2 rounded-xl bg-pink-50/60 border border-pink-200 text-xs sm:text-sm focus:outline-none focus:border-purple-400 focus:bg-white"
+              />
+              <!-- メインキャラ図鑑のグループ名検索はセレクト選択 -->
+              <select
+                id="main-group-search"
+                onchange="onMainGroupSelectChange(this.value)"
+                aria-label="メインキャラグループ名選択"
+                class="px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs sm:text-sm text-purple-900 focus:outline-none focus:border-pink-400"
+              >
+                <option value="">すべてのグループ</option>
+              </select>
+              <select
+                id="main-char-drama-filter"
+                onchange="renderMainCharacters()"
+                aria-label="作品で絞り込み"
+                class="px-3 py-2 rounded-xl bg-white border border-pink-200 text-xs sm:text-sm text-purple-900 focus:outline-none focus:border-purple-400"
+              ></select>
+            </div>
+          </div>
+          <div id="main-genre-chips" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+        </div>
+
+        <div id="main-chars-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- 3. サブキャラ図鑑 -->
+      <section id="section-sub-chars" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">サブキャラ図鑑</h2>
+              <p id="sub-chars-count-label" class="text-xs sm:text-sm text-purple-600 mt-0.5"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full lg:w-auto">
+              <input
+                id="sub-cast-search"
+                type="text"
+                placeholder="キャスト名検索"
+                aria-label="サブキャラキャスト名検索"
+                class="px-3 py-2 rounded-xl bg-pink-50/60 border border-pink-200 text-xs sm:text-sm focus:outline-none focus:border-purple-400 focus:bg-white"
+              />
+              <select
+                id="sub-char-drama-filter"
+                onchange="renderSubCharacters()"
+                aria-label="サブキャラ作品絞り込み"
+                class="px-3 py-2 rounded-xl bg-white border border-pink-200 text-xs sm:text-sm text-purple-900 focus:outline-none focus:border-pink-400"
+              ></select>
+              <select
+                id="sub-char-group-filter"
+                onchange="renderSubCharacters()"
+                aria-label="サブキャラグループ絞り込み"
+                class="px-3 py-2 rounded-xl bg-white border border-pink-200 text-xs sm:text-sm text-purple-900 focus:outline-none focus:border-pink-400"
+              ></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="sub-chars-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- 4. 推しキャラ診断（8問：メイン／サブ切替） -->
+      <section id="section-char-quiz" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-4 sm:p-7">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-pink-100">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">推しキャラ診断（8問）</h2>
+              <p id="char-quiz-subtitle" class="text-xs sm:text-sm text-purple-600 mt-0.5">
+                メインキャラ診断（8問）とサブキャラ診断（8問）を選べます。
+              </p>
+            </div>
+
+            <div class="inline-flex rounded-2xl p-1 bg-pink-100/90 border border-pink-200 self-start md:self-auto">
+              <button
+                id="mode-btn-main"
+                type="button"
+                onclick="setCharacterQuizMode('main')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-2xs"
+              >
+                メインキャラ診断（8問）
+              </button>
+              <button
+                id="mode-btn-sub"
+                type="button"
+                onclick="setCharacterQuizMode('sub')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-purple-800 hover:bg-white/75"
+              >
+                サブキャラ診断（8問）
+              </button>
+            </div>
+          </div>
+
+          <div id="char-quiz-container" class="mt-6"></div>
+        </div>
+      </section>
+
+      <!-- 5. 推し作品診断（8問） -->
+      <section id="section-drama-quiz" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-4 sm:p-7">
+          <div class="pb-5 border-b border-pink-100">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">推し作品診断（8問）</h2>
+            <p class="text-xs sm:text-sm text-purple-600 mt-0.5">
+              8つの質問に答えて、今のあなたにぴったりのBLドラマ作品を診断します。
+            </p>
+          </div>
+          <div id="drama-quiz-container" class="mt-6"></div>
+        </div>
+      </section>
+
+      <!-- 6. 作品を追加 -->
+      <section id="section-add-drama" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-5 sm:p-7 max-w-3xl mx-auto">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">作品を追加</h2>
+          <p class="text-xs sm:text-sm text-purple-600 mt-1">
+            追加した作品は「BL作品図鑑」「メインキャラ図鑑」「サブキャラ図鑑」すべてに反映されます。
+          </p>
+
+          <form id="add-drama-form" onsubmit="handleAddDramaSubmit(event)" class="mt-6 space-y-4">
+            <div>
+              <label class="block text-xs sm:text-sm font-bold text-purple-900 mb-1.5">作品タイトル *</label>
+              <input
+                id="new-drama-title"
+                type="text"
+                required
+                placeholder="例：恋する青春キャンパス"
+                class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 focus:border-purple-400 focus:bg-white focus:outline-none text-sm"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-purple-900 mb-1.5">時期・放送枠</label>
+                <input
+                  id="new-drama-year"
+                  type="text"
+                  placeholder="例：2026年秋 / ABCテレビ・配信"
+                  class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 focus:border-purple-400 focus:bg-white focus:outline-none text-sm"
+                />
+              </div>
+              <div>
+                <label class="block text-xs sm:text-sm font-bold text-purple-900 mb-1.5">ジャンル・タグ</label>
+                <input
+                  id="new-drama-mood"
+                  type="text"
+                  placeholder="例：学園・青春、甘々・胸キュン"
+                  class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 focus:border-purple-400 focus:bg-white focus:outline-none text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs sm:text-sm font-bold text-purple-900 mb-1.5">あらすじ・紹介</label>
+              <textarea
+                id="new-drama-synopsis"
+                rows="3"
+                placeholder="作品のストーリーや見どころを入力してください"
+                class="w-full px-4 py-2.5 rounded-2xl bg-pink-50/60 border border-pink-200 focus:border-purple-400 focus:bg-white focus:outline-none text-sm"
+              ></textarea>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-pink-50/65 border border-pink-200 space-y-3">
+              <div class="text-sm font-bold text-pink-950">メインキャラクター登録（任意）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  id="new-main-char-name"
+                  type="text"
+                  placeholder="メインキャラ名"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-sm focus:outline-none focus:border-purple-400"
+                />
+                <input
+                  id="new-main-char-archetype"
+                  type="text"
+                  placeholder="系統（例：一途ストレート系）"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-sm focus:outline-none focus:border-purple-400"
+                />
+                <input
+                  id="new-main-char-cast"
+                  type="text"
+                  placeholder="キャスト名"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-sm focus:outline-none focus:border-purple-400"
+                />
+              </div>
+              <input
+                id="new-main-char-group"
+                type="text"
+                placeholder="グループ名（任意・例：原因は自分にある。）"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-sm focus:outline-none focus:border-purple-400"
+              />
+              <input
+                id="new-main-char-desc"
+                type="text"
+                placeholder="メインキャラの説明"
+                class="w-full px-3.5 py-2 rounded-xl bg-white border border-pink-200 text-sm focus:outline-none focus:border-purple-400"
+              />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-purple-50/65 border border-purple-200 space-y-3">
+              <div class="text-sm font-bold text-purple-950">サブキャラクター登録（任意）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  id="new-sub-char-name"
+                  type="text"
+                  placeholder="サブキャラ名"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-purple-200 text-sm focus:outline-none focus:border-pink-400"
+                />
+                <input
+                  id="new-sub-char-cast"
+                  type="text"
+                  placeholder="キャスト名"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-purple-200 text-sm focus:outline-none focus:border-pink-400"
+                />
+                <input
+                  id="new-sub-char-group"
+                  type="text"
+                  placeholder="グループ名（任意・例：DXTEEN）"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-purple-200 text-sm focus:outline-none focus:border-pink-400"
+                />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  id="new-sub-char-category"
+                  type="text"
+                  placeholder="カテゴリ（例：親友枠・クラスメイト）"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-purple-200 text-sm focus:outline-none focus:border-pink-400"
+                />
+                <input
+                  id="new-sub-char-desc"
+                  type="text"
+                  placeholder="サブキャラの説明"
+                  class="px-3.5 py-2 rounded-xl bg-white border border-purple-200 text-sm focus:outline-none focus:border-pink-400"
+                />
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="reset"
+                class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold bg-white border border-purple-200 text-purple-800 hover:bg-purple-50 transition"
+              >
+                入力クリア
+              </button>
+              <button
+                type="submit"
+                class="px-6 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 shadow-md transition"
+              >
+                図鑑に作品を追加する
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 7. ★推しリスト -->
+      <section id="section-favorites" class="hidden space-y-5">
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-purple-950">★推しリスト</h2>
+            <p id="favorites-count-label" class="text-xs sm:text-sm text-purple-600 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="fav-filter-all" onclick="setFavoriteFilter('all')" class="filter-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold">すべて</button>
+            <button type="button" id="fav-filter-drama" onclick="setFavoriteFilter('drama')" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold">BL作品</button>
+            <button type="button" id="fav-filter-main" onclick="setFavoriteFilter('main')" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold">メインキャラ</button>
+            <button type="button" id="fav-filter-sub" onclick="setFavoriteFilter('sub')" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold">サブキャラ</button>
+          </div>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+    </main>
+
+    <!-- フッター -->
+    <footer class="border-t border-pink-100 bg-white/75 py-4 px-4 text-center text-xs text-purple-700">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>♡ 推しBLドラマ＆キャラ図鑑 ♡</span>
+        <span id="footer-stats"></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 診断結果・保存履歴管理モーダル -->
+  <div id="history-modal" class="hidden fixed inset-0 z-50 bg-purple-950/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-card w-full max-w-2xl max-h-[88vh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-gradient-to-r from-pink-100 via-purple-100 to-pink-100 border-b border-pink-200 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-purple-950">診断結果の保存履歴</h3>
+          <p class="text-xs text-purple-700">保存した診断結果の確認・コピー・共有・削除ができます</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="clearAllHistory()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition"
+          >
+            すべて削除
+          </button>
+          <button
+            type="button"
+            onclick="closeHistoryModal()"
+            class="w-8 h-8 rounded-full bg-white text-purple-800 hover:bg-purple-50 font-bold flex items-center justify-center border border-purple-200"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+      <div id="history-list-container" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- テストプレイ検証レポートモーダル -->
+  <div id="test-modal" class="hidden fixed inset-0 z-50 bg-purple-950/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-card w-full max-w-2xl max-h-[88vh] rounded-3xl overflow-hidden flex flex-col">
+      <div class="px-5 py-4 bg-gradient-to-r from-purple-100 via-pink-100 to-purple-100 border-b border-purple-200 flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-purple-950">テストプレイ検証レポート</h3>
+          <p class="text-xs text-purple-700">データ件数・追加作品＆キャラ・系統見直し・診断の自動検証</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeTestModal()"
+          class="w-8 h-8 rounded-full bg-white text-purple-800 hover:bg-purple-50 font-bold flex items-center justify-center border border-purple-200"
+        >
+          ×
+        </button>
+      </div>
+      <div id="test-report-container" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 flex-1 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast-bar" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+     * 1. 初期データ定義（BL作品・メインキャラ系統・サブキャラ・8問診断）
+     * ========================================================================= */
+    const INITIAL_DRAMAS = [
+      {
+        id: 'drama-shugaku-group',
+        title: '修学旅行で仲良くないグループに入りました（1 / 2）',
+        period: '2026年秋',
+        broadcast: 'ABCテレビ / FOD・配信',
+        castList: [
+          { name: '藤本洸大', group: '' },
+          { name: '簡秀吉', group: '' }
+        ],
+        tags: ['学園・青春', 'グループ・仲間', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '高校2年の修学旅行班から交際へと進み、2026年秋期シーズン2での新たな波乱や距離感までをひとくくりで描く青春BLシリーズ。'
+      },
+      {
+        id: 'drama-serizawa',
+        title: '陽キャ集団にいる芹沢は、俺の前だと様子がおかしい',
+        period: '2026年秋',
+        broadcast: '読売テレビ / 配信',
+        castList: [
+          { name: '小泉光咲', group: '原因は自分にある。' },
+          { name: '四坂亮翔', group: '' }
+        ],
+        tags: ['学園・青春', 'コメディ・笑える', 'グループ・仲間', '甘々・胸キュン'],
+        synopsis: '教室の隅で過ごす鈴木創と、学校一の陽キャ・芹沢遥人が二人きりで見せる不器用で甘酸っぱい関係を描く2026年秋ドラマ。'
+      },
+      {
+        id: 'drama-ao-to-midori',
+        title: '青と碧',
+        period: '2026年秋',
+        broadcast: 'BS朝日 / Lemino',
+        castList: [
+          { name: '草川直弥', group: "ONE N' ONLY" },
+          { name: '知念英和', group: '' }
+        ],
+        tags: ['学園・青春', '大人・オフィス', '切なさ・エモ'],
+        synopsis: '高校時代に出会い、長い時間を経て互いへの想いを重ねていく山村碧と葉山青のラブストーリー（2026年秋）。'
+      },
+      {
+        id: 'drama-anata-o-korosu-tabi',
+        title: 'あなたを殺す旅',
+        period: '2026年',
+        broadcast: 'フジテレビ / FOD・配信',
+        castList: [
+          { name: '和田雅成', group: '' },
+          { name: '髙橋大翔', group: '' },
+          { name: '堀海登', group: '' }
+        ],
+        tags: ['切なさ・エモ', '深夜枠', '同居・ルームシェア'],
+        synopsis: '情に厚く人たらしな若頭・片岡錦司と、密命を背負い世話役として寄り添う寡黙な組員・小田島漣が織りなす危うく切ない旅路のラブストーリー。'
+      },
+      {
+        id: 'drama-punks-triangle',
+        title: 'PUNKS△TRIANGLE＜パンクス・トライアングル＞',
+        period: '2025年',
+        broadcast: 'フジテレビ / FOD',
+        castList: [
+          { name: '長野凌大', group: '原因は自分にある。' },
+          { name: '藤林泰也', group: '' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', '切なさ・エモ', '深夜枠'],
+        synopsis: '服飾専門学校を舞台に、ピュアな純浦千明とカリスマモデル・アイ／不器用なクラスメイト・江永歩の三角関係を描くBLドラマ。'
+      },
+      {
+        id: 'drama-futsu-no-renai',
+        title: '普通の恋愛',
+        period: '2026年夏',
+        broadcast: 'CBCテレビ / FOD',
+        castList: [
+          { name: '古川雄輝', group: '' },
+          { name: '長野凌大', group: '原因は自分にある。' }
+        ],
+        tags: ['大人・オフィス', '切なさ・エモ', '深夜枠'],
+        synopsis: 'トラウマを抱えた上司・文原一良と、恋を知らずに生きてきた年下部下・東慶伊が不器用ながらも幸せを見つけるラブストーリー。'
+      },
+      {
+        id: 'drama-shimobe-no-oujisama',
+        title: 'しもべの王子様',
+        period: '2026年夏',
+        broadcast: 'TOKYO MX / 配信',
+        castList: [
+          { name: '小川史記', group: 'BUDDiiS' },
+          { name: '瀬戸利樹', group: '' }
+        ],
+        tags: ['大人・オフィス', '切なさ・エモ', '甘々・胸キュン', '深夜枠'],
+        synopsis: '10年の時を経て立場が逆転した元・校内トップの直也と、ベンチャー社長となった高明が織りなす立場逆転ラブストーリー。'
+      },
+      {
+        id: 'drama-your-sky-hare-nochi-koi',
+        title: 'Your Sky ハレのち恋',
+        period: '2026年夏',
+        broadcast: '配信',
+        castList: [
+          { name: '福田歩汰', group: 'DXTEEN' },
+          { name: '相原一心', group: 'ONE LOVE ONE HEART' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'グループ・仲間'],
+        synopsis: '2026年夏に描かれる真っ直ぐな青春ラブストーリー。揺れ動く想いと素直な距離感が交差する。'
+      },
+      {
+        id: 'drama-koi-nido-me',
+        title: '恋をするなら二度目が上等（Season1 / Season2）',
+        period: '2026年',
+        broadcast: 'MBS / TBS・配信',
+        castList: [
+          { name: '長谷川慎', group: 'THE RAMPAGE' },
+          { name: '古屋呂敏', group: '' },
+          { name: '髙松アロハ', group: '超特急' }
+        ],
+        tags: ['大人・オフィス', '同居・ルームシェア', '切なさ・エモ', '深夜枠'],
+        synopsis: '10年ぶりの再会からSeason2での同居・信頼へと深まる宮田晃啓と岩永崇、そして岩永の助手・白石優人らが織りなす大人ラブストーリーシリーズ。'
+      },
+      {
+        id: 'drama-cosplay-lover',
+        title: 'コスメティック・プレイラバー（Season1 / Season2）',
+        period: '2026年',
+        broadcast: 'フジテレビ / FOD',
+        castList: [
+          { name: '奥野壮', group: '' },
+          { name: '豊田裕大', group: '' }
+        ],
+        tags: ['大人・オフィス', '同居・ルームシェア', '甘々・胸キュン'],
+        synopsis: 'コスメショップの先輩・後輩から同居生活、Season2へと深まる間宮棗と佐橋斗真のオフィスラブシリーズ。'
+      },
+      {
+        id: 'drama-shinyu-dosei',
+        title: '親友の「同棲して」に「うん」て言うまで',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '吉澤要人', group: '原因は自分にある。' },
+          { name: '雨宮翔', group: 'GENIC' }
+        ],
+        tags: ['同居・ルームシェア', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '親友からの同棲提案をきっかけに、止まっていた距離と想いが動き出すラブコメ。'
+      },
+      {
+        id: 'drama-futtara-doshaburi',
+        title: 'ふったらどしゃぶり（本編 / メロウレイン）',
+        period: '2026年',
+        broadcast: 'MBS / FOD・配信',
+        castList: [
+          { name: '伊藤あさひ', group: '' },
+          { name: '武藤潤', group: '原因は自分にある。' }
+        ],
+        tags: ['大人・オフィス', '切なさ・エモ', '深夜枠'],
+        synopsis: 'すれ違いや葛藤を抱えた二人が心を通わせる本編と、繊細な心情を描くスピンオフ「メロウレイン」をまとめたシリーズ。'
+      },
+      {
+        id: 'drama-harutora-kun',
+        title: 'ちょっと待とうよ、春虎くん',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '中川翼', group: '' },
+          { name: '桜木雅哉', group: '原因は自分にある。' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: 'マイペースな黒部春虎のペースに惹かれていく青春ラブストーリー。'
+      },
+      {
+        id: 'drama-minato-shoji',
+        title: 'みなと商事コインランドリー（1 / 2）',
+        period: '2020〜2024年',
+        broadcast: 'テレビ東京 / 配信',
+        castList: [
+          { name: '草川拓弥', group: '超特急' },
+          { name: '西垣匠', group: '' }
+        ],
+        tags: ['学園・青春', '同居・ルームシェア', '甘々・胸キュン', 'コメディ・笑える', '深夜枠'],
+        synopsis: 'コインランドリー管理人・湊晃と一途な高校生・香月慎太郎の出会いから、恋人・同居へと深まる1＆2シリーズ。'
+      },
+      {
+        id: 'drama-utsukushii-kare',
+        title: '美しい彼（シーズン1 / シーズン2 / 劇場版）',
+        period: '2020〜2024年',
+        broadcast: 'MBS / TBS・劇場 / 配信',
+        castList: [
+          { name: '萩原利久', group: '' },
+          { name: '八木勇征', group: 'FANTASTICS' }
+        ],
+        tags: ['学園・青春', '同居・ルームシェア', '甘々・胸キュン', '切なさ・エモ', '深夜枠'],
+        synopsis: '平良一成と清居奏のすれ違いと一途な想いを描くシーズン1、恋人としての歩みを描くシーズン2、そして劇場版までをひとくくり。'
+      },
+      {
+        id: 'drama-kieta-hatsukoi',
+        title: '消えた初恋',
+        period: '2020〜2024年',
+        broadcast: 'テレビ朝日 / 配信',
+        castList: [
+          { name: '道枝駿佑', group: 'なにわ男子' },
+          { name: '目黒蓮', group: 'Snow Man' },
+          { name: '鈴木仁', group: '' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '消しゴムの勘違いから始まる、ピュアで笑える高校ラブコメディ。'
+      },
+      {
+        id: 'drama-cherry-maho',
+        title: '30歳まで童貞だと魔法使いになれるらしい',
+        period: '2020〜2024年',
+        broadcast: 'テレビ東京 / 配信',
+        castList: [
+          { name: '赤楚衛二', group: '' },
+          { name: '町田啓太', group: '劇団EXILE' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', 'コメディ・笑える', '深夜枠'],
+        synopsis: '安達清と黒沢優一の心温まるオフィスラブコメ。'
+      },
+      {
+        id: 'drama-ossans-love',
+        title: 'おっさんずラブ（2018 / リターンズ）',
+        period: '2020〜2024年',
+        broadcast: 'テレビ朝日 / 配信',
+        castList: [
+          { name: '田中圭', group: '' },
+          { name: '林遣都', group: '' }
+        ],
+        tags: ['大人・オフィス', '同居・ルームシェア', 'コメディ・笑える', '切なさ・エモ'],
+        synopsis: '春田創一と牧凌太を中心に巻き起こる笑えて泣ける2018年版と、新婚生活を描くリターンズをひとくくり。'
+      },
+      {
+        id: 'drama-takara-amagi',
+        title: '高良くんと天城くん',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '佐藤新', group: 'IMP.' },
+          { name: '織山尚大', group: '' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '高良瞬と天城太一が秘密の恋を育む青春ラブコメディ。'
+      },
+      {
+        id: 'drama-taikan-yoho',
+        title: '体感予報',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '樋口幸平', group: '' },
+          { name: '増子敦貴', group: 'GENIC' }
+        ],
+        tags: ['同居・ルームシェア', '甘々・胸キュン', '切なさ・エモ', '深夜枠'],
+        synopsis: '棚田葉と万木朝日の不器用で濃密な同居ラブストーリー。'
+      },
+      {
+        id: 'drama-takara-vidro',
+        title: 'タカラのびいどろ',
+        period: '2020〜2024年',
+        broadcast: 'BS朝日 / Lemino',
+        castList: [
+          { name: '岩瀬洋志', group: '' },
+          { name: '小西詠斗', group: '' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '中野大進と志賀宝が紡ぐピュアで切ないラブストーリー。'
+      },
+      {
+        id: 'drama-25ji-akasaka',
+        title: '25時、赤坂で',
+        period: '2020〜2024年',
+        broadcast: 'テレビ東京 / 配信',
+        castList: [
+          { name: '駒木根葵汰', group: '' },
+          { name: '新原泰佑', group: '' }
+        ],
+        tags: ['大人・オフィス', '同居・ルームシェア', '切なさ・エモ', '深夜枠'],
+        synopsis: '羽山麻水と白崎由岐が共演を通じて惹かれ合う芸能界ラブストーリー。'
+      },
+      {
+        id: 'drama-hidamari',
+        title: 'ひだまりが聴こえる',
+        period: '2020〜2024年',
+        broadcast: 'テレビ東京 / 配信',
+        castList: [
+          { name: '中沢元紀', group: '' },
+          { name: '小林亮太', group: '' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ'],
+        synopsis: '杉原航平と佐川太一がノートテイクを通じて心を重ねる青春ドラマ。'
+      },
+      {
+        id: 'drama-kimi-to-nara',
+        title: '君となら恋してみても',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '大倉空人', group: '原因は自分にある。' },
+          { name: '日向亘', group: '' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '海辺の街へ引っ越してきた高校生とクラスメイトの初恋。'
+      },
+      {
+        id: 'drama-4gatsu-tokyo',
+        title: '4月の東京は…',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '櫻井佑樹', group: '劇団EXILE' },
+          { name: '髙松アロハ', group: '超特急' }
+        ],
+        tags: ['大人・オフィス', '切なさ・エモ', '深夜枠'],
+        synopsis: '10年ぶりに再会した幼馴染二人の再会ラブストーリー。'
+      },
+      {
+        id: 'drama-eien-no-kino',
+        title: '永遠の昨日',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '小宮璃央', group: '' },
+          { name: '井上想良', group: '' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ'],
+        synopsis: '浩一と山田の切なく尊い学園ラブストーリー。'
+      },
+      {
+        id: 'drama-fukou-kun',
+        title: '不幸くんはキスするしかない！',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '曽田陵介', group: '' },
+          { name: '佐藤友祐', group: 'lol' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '福原幸多と篠宮直哉の恋人ごっこから始まるラブコメ。'
+      },
+      {
+        id: 'drama-sugar-dog-life',
+        title: 'シュガードッグライフ',
+        period: '2020〜2024年',
+        broadcast: 'ABCテレビ / 配信',
+        castList: [
+          { name: '田中洸希', group: 'SUPER★DRAGON' },
+          { name: '多和田任益', group: '' }
+        ],
+        tags: ['同居・ルームシェア', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '桜庭唯純と天沢恭之介の手料理から始まる同居ラブコメ。'
+      },
+      {
+        id: 'drama-ameiro-paradox',
+        title: '飴色パラドックス',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '木村慧人', group: 'FANTASTICS' },
+          { name: '山中柔太朗', group: 'M!LK' }
+        ],
+        tags: ['大人・オフィス', 'コメディ・笑える', '甘々・胸キュン'],
+        synopsis: '尾上聡と蕪木元治の週刊誌コンビが描くラブコメ。'
+      },
+      {
+        id: 'drama-sahara-toki',
+        title: '佐原先生と土岐くん',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '岐洲匠', group: '' },
+          { name: '八村倫太郎', group: 'WATWING' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '土岐利己と佐原一狼のピュアな純愛コメディ。'
+      },
+      {
+        id: 'drama-miman-mikaku',
+        title: '未成年〜未熟な俺たちは不器用に進行中〜',
+        period: '2020〜2024年',
+        broadcast: '読売テレビ / 配信',
+        castList: [
+          { name: '本島純政', group: '' },
+          { name: '上村謙信', group: '' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ'],
+        synopsis: '正反対の高校生二人が秘密を共有しながら心を通わせる青春BL。'
+      },
+      {
+        id: 'drama-40-made-ni',
+        title: '40までにしたい10のこと',
+        period: '2025年',
+        broadcast: 'テレビ東京 / 配信',
+        castList: [
+          { name: '風間俊介', group: '' },
+          { name: '庄司浩平', group: '' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '十条雀と田中慶司がリストを叶えていく中で恋心を育むオフィスラブ。'
+      },
+      {
+        id: 'drama-kimi-ni-wa-todokanai',
+        title: '君には届かない。',
+        period: '2020〜2024年',
+        broadcast: 'TBS / 配信',
+        castList: [
+          { name: '前田拳太郎', group: '' },
+          { name: '柏木悠', group: '超特急' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ', '甘々・胸キュン'],
+        synopsis: '杉本カケルと窪田ヤマトの幼馴染ならではの片想いとすれ違い。'
+      },
+      {
+        id: 'drama-jack-o-frost',
+        title: 'ジャックフロスト',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '本田響矢', group: '' },
+          { name: '鈴木康介', group: '' }
+        ],
+        tags: ['同居・ルームシェア', '切なさ・エモ', '深夜枠'],
+        synopsis: '記憶を失いかけた奥沢律と池上郁哉の切ない同居生活。'
+      },
+      {
+        id: 'drama-bokura-no-shokutaku',
+        title: '僕らの食卓',
+        period: '2020〜2024年',
+        broadcast: 'BS-TBS / 配信',
+        castList: [
+          { name: '犬飼貴丈', group: '' },
+          { name: '飯島寛騎', group: '' }
+        ],
+        tags: ['同居・ルームシェア', '甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '穂積豊と上田穣の食事から始まる温かい関係と恋。'
+      },
+      {
+        id: 'drama-zettai-bl',
+        title: '絶対BLになる世界VS絶対BLになりたくない男（シーズン1 / シーズン2）',
+        period: '2020〜2024年',
+        broadcast: 'テレビ朝日 / 配信',
+        castList: [
+          { name: '犬飼貴丈', group: '' },
+          { name: 'ゆうたろう', group: '' }
+        ],
+        tags: ['学園・青春', 'コメディ・笑える', 'グループ・仲間'],
+        synopsis: 'BL世界のモブ男子がフラグを回避しようとするギャグコメディのシーズン1＆シーズン2シリーズ。'
+      },
+      {
+        id: 'drama-old-fashion',
+        title: 'オールドファッションカップケーキ',
+        period: '2020〜2024年',
+        broadcast: 'フジテレビ / FOD',
+        castList: [
+          { name: '武田航平', group: '' },
+          { name: '木村達成', group: '' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '野末慶司と外川陽一のパンケーキ巡りから始まる大人の恋。'
+      },
+      {
+        id: 'drama-pornographer',
+        title: 'ポルノグラファー（本編 / 〜インディゴの気分〜 / 〜春的生活〜）',
+        period: '2019年以前',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '竹財輝之助', group: '' },
+          { name: '猪塚健太', group: '' }
+        ],
+        tags: ['大人・オフィス', '同居・ルームシェア', '甘々・胸キュン', '切なさ・エモ', '深夜枠'],
+        synopsis: '木島理生と久住春彦の本編・同居を描く続編、そして前日譚「インディゴの気分」までをひとくくり。'
+      },
+      {
+        id: 'drama-life-senjou',
+        title: 'Life 線上の僕ら',
+        period: '2020〜2024年',
+        broadcast: 'Rakuten TV / 配信',
+        castList: [
+          { name: '白洲迅', group: '' },
+          { name: '楽駆', group: '' }
+        ],
+        tags: ['切なさ・エモ', '甘々・胸キュン'],
+        synopsis: '伊東晃と西川色の長い時間をかけた恋の物語。'
+      },
+      {
+        id: 'drama-his-series',
+        title: 'His（恋するつもりなんてなかった / his）',
+        period: '2019年以前',
+        broadcast: '劇場 / 配信',
+        castList: [
+          { name: '草川直弥', group: "ONE N' ONLY" },
+          { name: '倉悠貴', group: '' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ'],
+        synopsis: '井川迅と日比野渚の揺れる想いと、自分たちらしい幸せを探す物語をひとくくり。'
+      },
+      {
+        id: 'drama-smells-like',
+        title: 'スメルズ ライク グリーン スピリット',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '荒木飛羽', group: '' },
+          { name: '曽野舜太', group: 'M!LK' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ', 'グループ・仲間'],
+        synopsis: '三ノ輪と夢野を中心とした少年たちの青春ドラマ。'
+      },
+      {
+        id: 'drama-bl-shuen',
+        title: 'BLドラマの主演になりました',
+        period: '2020〜2024年',
+        broadcast: 'テレビ朝日 / 配信',
+        castList: [
+          { name: '阿部顕嵐', group: '' },
+          { name: '阿久津仁愛', group: '' }
+        ],
+        tags: ['同居・ルームシェア', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '赤藤優一郎と青柳萌の同居と撮影現場の恋。'
+      },
+      {
+        id: 'drama-suki-ya-nen',
+        title: '好きやねんけどどうやろか',
+        period: '2020〜2024年',
+        broadcast: '読売テレビ / 配信',
+        castList: [
+          { name: '簡秀吉', group: '' },
+          { name: '西山潤', group: '' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '曽我久志と野末栄吉の関西弁ラブコメ。'
+      },
+      {
+        id: 'drama-mitsuya-sensei',
+        title: '三ツ矢先生の計画的な餌付け。',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '山崎まさよし', group: '' },
+          { name: '酒井大輝', group: '' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '三ツ矢歩と石田凪の料理を通じた距離感を描くドラマ。'
+      },
+      {
+        id: 'drama-ame-agari',
+        title: '雨上がりの僕らについて',
+        period: '2025年',
+        broadcast: 'テレビ東京 / 配信',
+        castList: [
+          { name: '池田匡志', group: '' },
+          { name: '堀夏喜', group: 'FANTASTICS' }
+        ],
+        tags: ['大人・オフィス', '切なさ・エモ'],
+        synopsis: '奏振一郎と真城洸輔が過去の想いと現在の距離感を見つめ直すラブストーリー。'
+      },
+      {
+        id: 'drama-junai-joto',
+        title: '映画「純愛上等」',
+        period: '2026年',
+        broadcast: '劇場 / 配信',
+        castList: [
+          { name: '山中柔太朗', group: 'M!LK' },
+          { name: '髙松アロハ', group: '超特急' }
+        ],
+        tags: ['切なさ・エモ', '甘々・胸キュン'],
+        synopsis: '佐藤美鶴と亀井円が真っ直ぐで不器用な想いをぶつけ合うラブストーリー。'
+      },
+      {
+        id: 'drama-therapy-game',
+        title: 'セラピーゲーム',
+        period: '2026年',
+        broadcast: '日本テレビ / 配信',
+        castList: [
+          { name: '冨田侑暉', group: '龍宮城' },
+          { name: '佐藤瑠雅', group: '' }
+        ],
+        tags: ['甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '三兎と静真の賭けから始まった関係が本気の恋へ変わるラブストーリー。'
+      },
+      {
+        id: 'drama-contrast',
+        title: 'コントラスト',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '井内悠陽', group: '' },
+          { name: '阿久根温世', group: 'ICEx' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ'],
+        synopsis: '青山千秋と翔平が対照的な魅力の中で揺れ動く感情に惹かれ合う青春BL。'
+      },
+      {
+        id: 'drama-senpai-danjite',
+        title: '先輩、断じて恋では！',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '内藤秀一郎', group: '' },
+          { name: '瀬戸利樹', group: '' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '柳瀬淳と今川ふみのオフィスラブ。'
+      },
+      {
+        id: 'drama-mikuro-shumatsu',
+        title: '僕らのミクロな終末',
+        period: '2020〜2024年',
+        broadcast: 'ABCテレビ / 配信',
+        castList: [
+          { name: '瀬戸利樹', group: '' },
+          { name: '中田圭祐', group: '' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ'],
+        synopsis: '真澄と仁科の再会と限られた時間を描くドラマ。'
+      },
+      {
+        id: 'drama-nekoyashiki-kun',
+        title: '壁サー同人作家の猫屋敷くんは承認欲求をこじらせている',
+        period: '2020〜2024年',
+        broadcast: 'ABCテレビ / 配信',
+        castList: [
+          { name: '松岡広大', group: '' },
+          { name: '中尾暢樹', group: '' }
+        ],
+        tags: ['グループ・仲間', 'コメディ・笑える', '切なさ・エモ'],
+        synopsis: '猫屋敷守と風間一星の青春群像。'
+      },
+      {
+        id: 'drama-takumi-kun',
+        title: 'タクミくんシリーズ -Drama-',
+        period: '2020〜2024年',
+        broadcast: 'BSフジ / 配信',
+        castList: [
+          { name: '森下紫温', group: '' },
+          { name: '加藤大悟', group: '' }
+        ],
+        tags: ['学園・青春', '切なさ・エモ', 'グループ・仲間'],
+        synopsis: '葉山託生と崎義一の繊細な関係を描く青春ドラマ。'
+      },
+      {
+        id: 'drama-kare-ga-boku-ni',
+        title: '彼が僕に恋した理由（1 / Season2）',
+        period: '2020〜2024年',
+        broadcast: 'TOKYO MX / 配信',
+        castList: [
+          { name: '寺西優真', group: '' },
+          { name: '日向野祥', group: '' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '氷川徹と赤城真澄の学園ラブコメ1＆Season2シリーズ。'
+      },
+      {
+        id: 'drama-kiss-wa-sosa',
+        title: 'キスは捜査のあとで',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '渡部秀', group: '' },
+          { name: '齋藤璃佑', group: '' }
+        ],
+        tags: ['大人・オフィス', 'コメディ・笑える', '深夜枠'],
+        synopsis: '多古井平助と塩野秀の捜査と距離感の近さが交錯するラブコメディ。'
+      },
+      {
+        id: 'drama-kimi-wa-natsu',
+        title: '君は夏のなか',
+        period: '2026年',
+        broadcast: '配信',
+        castList: [
+          { name: '奥智哉', group: '' },
+          { name: '杢代和人', group: '原因は自分にある。' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '戸田渉と佐伯千晴が夏の季節に揺れる距離感と初々しさを描く青春BL。'
+      },
+      {
+        id: 'drama-100-nichi-go',
+        title: '100日後に別れる僕と彼',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '伊藤健太郎', group: '' },
+          { name: '寛一郎', group: '' }
+        ],
+        tags: ['同居・ルームシェア', '切なさ・エモ'],
+        synopsis: '春日佑馬と長谷川樹が期限を意識しながら過ごす日々の中で深まるラブストーリー。'
+      },
+      {
+        id: 'drama-fukami-kun',
+        title: 'やたらやらしい深見くん',
+        period: '2026年',
+        broadcast: '配信',
+        castList: [
+          { name: '樫尾篤紀', group: '' },
+          { name: '宮崎湧', group: '' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '梶彰弘と深見悠の距離感の近さに翻弄されるオフィスラブコメ。'
+      },
+      {
+        id: 'drama-fake-factory',
+        title: 'フェイクファクトリップス',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '堀海登', group: '' },
+          { name: '佐藤友祐', group: '' }
+        ],
+        tags: ['コメディ・笑える', 'グループ・仲間'],
+        synopsis: '四ツ谷良と志藤全の嘘と勝負から始まる青春ラブコメ。'
+      },
+      {
+        id: 'drama-sekigae',
+        title: '席替えしたら、どうやら後ろの男が俺のこと好きらしい',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '小西詠斗', group: '' },
+          { name: '元之介', group: '' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '間山晴と朝宮光星の席替えから始まる学園ラブコメ。'
+      },
+      {
+        id: 'drama-eigyo-desu-kara',
+        title: '営業ですから',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '植村颯太', group: '' },
+          { name: '高橋璃央', group: '' }
+        ],
+        tags: ['大人・オフィス', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '葦原廉と久慈一清の仕事上の関係から本気の想いが芽生えるオフィスBL。'
+      },
+      {
+        id: 'drama-omae-no-ho-kara',
+        title: 'お前のほうからキスしてくれよ',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '鈴木仁', group: '' },
+          { name: '押田岳', group: '' }
+        ],
+        tags: ['甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '青葉大和と桐谷奏の駆け引きと素直さのギャップが光るラブストーリー。'
+      },
+      {
+        id: 'drama-katekyo-kishi',
+        title: '家庭教師の岸騎士です。',
+        period: '2026年',
+        broadcast: '配信',
+        castList: [
+          { name: '沢村玲', group: "ONE N' ONLY" },
+          { name: '田中洸希', group: 'SUPER★DRAGON' }
+        ],
+        tags: ['学園・青春', '甘々・胸キュン', 'コメディ・笑える'],
+        synopsis: '岸騎士と高杉徹の家庭教師との距離が縮まる学園ラブコメ。'
+      },
+      {
+        id: 'drama-if-no-sekai',
+        title: 'ifの世界で恋がはじまる',
+        period: '2026年',
+        broadcast: 'FOD / 配信',
+        castList: [
+          { name: '醍醐虎汰朗', group: '' },
+          { name: '中川大輔', group: '' }
+        ],
+        tags: ['甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '加納彰人と大狼誠司の並行世界と現実の狭間で揺れる想いを描くラブストーリー。'
+      },
+      {
+        id: 'drama-oneroom-angel',
+        title: 'ワンルームエンジェル',
+        period: '2020〜2024年',
+        broadcast: 'MBS / 配信',
+        castList: [
+          { name: '上杉柊平', group: '' },
+          { name: '西村拓哉', group: '' }
+        ],
+        tags: ['同居・ルームシェア', '甘々・胸キュン', '切なさ・エモ'],
+        synopsis: '生きる気力を失いかけていた幸紀の前に、記憶を失った天使が現れて始まる不思議な同居生活。'
+      }
+    ];
+
+    const GENRE_TYPES = [
+      '一途ストレート系',
+      'ツンデレ照れ屋系',
+      'お兄さん包容力系',
+      '不器用繊細系',
+      '陽キャムード系',
+      'クール無口系',
+      '甘え上手可愛げ系',
+      '大人余裕系'
+    ];
+
+    /* キャラクター名・説明文・キャストから自然な系統（archetype）を推定 */
+    function inferNaturalArchetype(name, desc, castName, fallbackIndex) {
+      const text = `${name} ${desc}`;
+
+      if (
+        text.includes('寡黙') ||
+        text.includes('クール') ||
+        text.includes('無口') ||
+        text.includes('アイ') ||
+        text.includes('小田島')
+      ) {
+        return 'クール無口系';
+      }
+
+      if (
+        text.includes('大人') ||
+        text.includes('落ち着いた') ||
+        text.includes('余裕') ||
+        text.includes('岩永') ||
+        text.includes('野末') ||
+        text.includes('黒沢') ||
+        text.includes('羽山') ||
+        text.includes('文原') ||
+        text.includes('山村碧')
+      ) {
+        return '大人余裕系';
+      }
+
+      if (
+        text.includes('湊晃') ||
+        text.includes('間宮棗') ||
+        text.includes('片岡錦司') ||
+        text.includes('牧凌太') ||
+        text.includes('外川陽一') ||
+        text.includes('三ツ矢歩') ||
+        text.includes('田中慶司') ||
+        text.includes('天沢恭之介') ||
+        text.includes('万木朝日')
+      ) {
+        return 'お兄さん包容力系';
+      }
+
+      if (
+        text.includes('甘え') ||
+        text.includes('甘えん坊') ||
+        text.includes('天使') ||
+        text.includes('香月慎太郎') ||
+        text.includes('佐橋斗真') ||
+        text.includes('黒部春虎') ||
+        text.includes('白崎由岐') ||
+        text.includes('高杉徹') ||
+        text.includes('青柳萌')
+      ) {
+        return '甘え上手可愛げ系';
+      }
+
+      if (
+        text.includes('ツン') ||
+        text.includes('照れ') ||
+        text.includes('強がり') ||
+        text.includes('芹沢') ||
+        text.includes('清居奏') ||
+        text.includes('宮田晃啓') ||
+        text.includes('五藤直也') ||
+        text.includes('亀井円') ||
+        text.includes('桐谷奏')
+      ) {
+        return 'ツンデレ照れ屋系';
+      }
+
+      if (
+        text.includes('陽キャ') ||
+        text.includes('明るい') ||
+        text.includes('ムード') ||
+        text.includes('純浦千明') ||
+        text.includes('春田創一') ||
+        text.includes('朝宮光星') ||
+        text.includes('岸騎士')
+      ) {
+        return '陽キャムード系';
+      }
+
+      if (
+        text.includes('不器用') ||
+        text.includes('繊細') ||
+        text.includes('揺れ') ||
+        text.includes('平良一成') ||
+        text.includes('安達清') ||
+        text.includes('杉原航平') ||
+        text.includes('江永歩') ||
+        text.includes('鈴木創') ||
+        text.includes('幸紀')
+      ) {
+        return '不器用繊細系';
+      }
+
+      if (
+        text.includes('一途') ||
+        text.includes('真っ直ぐ') ||
+        text.includes('ピュア') ||
+        text.includes('井田浩介') ||
+        text.includes('青木想太') ||
+        text.includes('高良瞬') ||
+        text.includes('天城太一') ||
+        text.includes('渡会紬嵩') ||
+        text.includes('日置朝陽')
+      ) {
+        return '一途ストレート系';
+      }
+
+      const safeOrder = [
+        '一途ストレート系',
+        '不器用繊細系',
+        'ツンデレ照れ屋系',
+        '甘え上手可愛げ系',
+        '陽キャムード系',
+        'クール無口系',
+        '大人余裕系'
+      ];
+      return safeOrder[(fallbackIndex + (castName ? castName.length : 0)) % safeOrder.length];
+    }
+
+    /* メインキャラクター一覧を生成 */
+    function buildMainCharacters() {
+      const list = [];
+      let counter = 1;
+
+      const charSpecsByDrama = {
+        'drama-shugaku-group': [
+          { name: '日置朝陽', archetype: '不器用繊細系', desc: '周囲の空気を読みつつも、渡会への想いに真っ直ぐ向き合う高校生。' },
+          { name: '渡会紬嵩', archetype: '一途ストレート系', desc: '不器用ながらも日置への強い想いと真っ直ぐな情熱を持つ高校生。' }
+        ],
+        'drama-serizawa': [
+          { name: '鈴木創', archetype: '不器用繊細系', desc: '教室の隅で静かに過ごす高校生。芹沢の意外な二面性に心を揺さされる。' },
+          { name: '芹沢遥人', archetype: 'ツンデレ照れ屋系', desc: '学校一の陽キャだが、鈴木と二人きりになると照れや戸惑いを見せる。' }
+        ],
+        'drama-ao-to-midori': [
+          { name: '山村碧', archetype: '大人余裕系', desc: '長い時間を経て深まる感情を落ち着いた眼差しで受け止める山村碧。' },
+          { name: '葉山青', archetype: '一途ストレート系', desc: '高校時代からの想いを胸に、まっすぐな気持ちを貫く葉山青。' }
+        ],
+        'drama-anata-o-korosu-tabi': [
+          { name: '片岡錦司', archetype: 'お兄さん包容力系', desc: '情に厚く人たらしな若頭。逃避行の中で小田島を包み込むような包容力を見せる。' },
+          { name: '小田島漣', archetype: 'クール無口系', desc: '密命を背負う寡黙な組員。無表情の奥に切ない想いと純粋さを秘める。' }
+        ],
+        'drama-punks-triangle': [
+          { name: '純浦千明', archetype: '陽キャムード系', desc: '服飾への情熱と真っ直ぐな明るさで周囲を動かす服飾専門学生。' },
+          { name: '江永歩／アイ', archetype: 'クール無口系', desc: 'カリスマモデル・アイと不器用なクラスメイト・江永歩の二面性を持つ存在。' }
+        ],
+        'drama-futsu-no-renai': [
+          { name: '文原一良', archetype: '不器用繊細系', desc: '恋愛のトラウマを抱えながらも、慶伊との時間の中で少しずつ心を開く上司。' },
+          { name: '東慶伊', archetype: 'クール無口系', desc: '淡々とした佇まいの裏に深い愛情を秘める年下部下。' }
+        ],
+        'drama-shimobe-no-oujisama': [
+          { name: '五藤直也', archetype: 'ツンデレ照れ屋系', desc: 'かつて校内トップだった元王子。立場逆転の中でも強がりと素直さが交錯する。' },
+          { name: '佐藤高明', archetype: '一途ストレート系', desc: 'ベンチャー社長となり、10年越しの想いを真っ直ぐに注ぐ存在。' }
+        ],
+        'drama-your-sky-hare-nochi-koi': [
+          { name: '空木晴翔', archetype: '一途ストレート系', desc: '真っ直ぐな眼差しと素直な感情で青春の距離感を縮める高校生。' },
+          { name: '星野一颯', archetype: '甘え上手可愛げ系', desc: '揺れ動く気持ちや可愛らしい一面を覗かせる青春キャラクター。' }
+        ],
+        'drama-koi-nido-me': [
+          { name: '宮田晃啓', archetype: 'ツンデレ照れ屋系', desc: '10年ぶりの再会や嫉妬に揺れながらも、素直な想いを伝える営業マン。' },
+          { name: '岩永崇', archetype: '大人余裕系', desc: '落ち着いた包容力と大人の余裕で宮田を惹きつける大学准教授。' }
+        ],
+        'drama-cosplay-lover': [
+          { name: '間宮棗', archetype: 'お兄さん包容力系', desc: '仕事にも同居生活にも丁寧に向き合い、頼りがいのある先輩美容部員。' },
+          { name: '佐橋斗真', archetype: '甘え上手可愛げ系', desc: '棗への一途な愛情と甘えん坊な可愛げが光る後輩美容部員。' }
+        ],
+        'drama-shinyu-dosei': [
+          { name: '横井湊', archetype: '不器用繊細系', desc: '親友からの同棲提案を前に、自分の本音と向き合う繊細な青年。' },
+          { name: '中乃航', archetype: '陽キャムード系', desc: '思い切った同棲提案で日常の空気を一気に動かす親友。' }
+        ],
+        'drama-futtara-doshaburi': [
+          { name: '半澤整', archetype: '不器用繊細系', desc: '心の奥にある葛藤や繊細な感情を抱えながら相手を求める存在。' },
+          { name: '一顕', archetype: 'クール無口系', desc: '言葉少なな佇まいの奥に深い想いを秘めるキャラクター。' }
+        ],
+        'drama-harutora-kun': [
+          { name: '岸田粋', archetype: '不器用繊細系', desc: '春虎の自由なペースに振り回されつつも、想いを募らせる高校生。' },
+          { name: '黒部春虎', archetype: '甘え上手可愛げ系', desc: 'マイペースで独特の距離感と可愛げを持つ春虎。' }
+        ],
+        'drama-minato-shoji': [
+          { name: '湊晃', archetype: 'お兄さん包容力系', desc: 'コインランドリー管理人。年下の慎太郎を優しく受け止める兄貴肌。' },
+          { name: '香月慎太郎', archetype: '甘え上手可愛げ系', desc: '晃への一途な想いと人懐っこい甘えん坊さが魅力の高校生。' }
+        ],
+        'drama-utsukushii-kare': [
+          { name: '平良一成', archetype: '不器用繊細系', desc: '清居への想いを真っ直ぐに抱き続けながらも、自己評価に揺れる繊細な青年。' },
+          { name: '清居奏', archetype: 'ツンデレ照れ屋系', desc: '堂々とした輝きを持ちながら、平良の前では照れや本音を見せる存在。' }
+        ],
+        'drama-kieta-hatsukoi': [
+          { name: '青木想太', archetype: '一途ストレート系', desc: '勘違いから始まった恋に真っ直ぐ全力で向き合うピュアな高校生。' },
+          { name: '井田浩介', archetype: '一途ストレート系', desc: '思ったことをストレートに口にし、誠実に青木と向き合う硬派な高校生。' }
+        ],
+        'drama-cherry-maho': [
+          { name: '安達清', archetype: '不器用繊細系', desc: '控えめで気弱な性格だが、相手の心を思いやる優しさに溢れるサラリーマン。' },
+          { name: '黒沢優一', archetype: '大人余裕系', desc: '仕事も立ち振る舞いもスマートで、安達への深い想いを貫く同期。' }
+        ],
+        'drama-ossans-love': [
+          { name: '春田創一', archetype: '陽キャムード系', desc: 'おっちょこちょいで憎めない明るさを持つ営業マン。' },
+          { name: '牧凌太', archetype: 'お兄さん包容力系', desc: '家事も気配りも完璧で、春田を温かく支える包容力のある恋人。' }
+        ],
+        'drama-takara-amagi': [
+          { name: '高良瞬', archetype: '一途ストレート系', desc: '無口でクールに見えつつ、天城への想いは誰よりも一途な高校生。' },
+          { name: '天城太一', archetype: '不器用繊細系', desc: '思い込みや妄想で心が揺れ動きながらも、高良を大切に想う高校生。' }
+        ],
+        'drama-taikan-yoho': [
+          { name: '棚田葉', archetype: '不器用繊細系', desc: '生活力に欠けつつも繊細な感情を抱えるエロ漫画家。' },
+          { name: '万木朝日', archetype: 'お兄さん包容力系', desc: '朝ごはんや日常のケアを通じて葉を包み込むイケメン気象予報士。' }
+        ],
+        'drama-takara-vidro': [
+          { name: '中野大進', archetype: '一途ストレート系', desc: '宝への真っ直ぐな想いを隠さず伝える一途な高校生。' },
+          { name: '志賀宝', archetype: '不器用繊細系', desc: '過去の傷や迷いを抱えながらも、大進の想いに心動かされる高校生。' }
+        ],
+        'drama-25ji-akasaka': [
+          { name: '羽山麻水', archetype: '大人余裕系', desc: '落ち着いた眼差しと大人の余裕で白崎を惹きつける人気俳優。' },
+          { name: '白崎由岐', archetype: '甘え上手可愛げ系', desc: '真っ直ぐな努力家でありながら、羽山の前では可愛らしい一面を見せる俳優。' }
+        ],
+        'drama-hidamari': [
+          { name: '杉原航平', archetype: '不器用繊細系', desc: '難聴による誤解や孤独を抱えながらも、太一との出会いで心を開く大学生。' },
+          { name: '佐川太一', archetype: '一途ストレート系', desc: '明るく裏表のない言葉で航平の心を照らす真っ直ぐな同級生。' }
+        ],
+        'drama-kimi-to-nara': [
+          { name: '海堂天', archetype: '一途ストレート系', desc: '海辺の街で出会った心へ、真っ直ぐな想いを届ける高校生。' },
+          { name: '山吹心', archetype: '不器用繊細系', desc: '繊細な感情を抱えながらも、天との距離に惹かれていく高校生。' }
+        ],
+        'drama-4gatsu-tokyo': [
+          { name: '滝沢和真', archetype: '大人余裕系', desc: '落ち着いた雰囲気と大人な魅力を持つ再会相手。' },
+          { name: '石田蓮', archetype: '不器用繊細系', desc: '10年ぶりの再会で過去の感情と向き合う繊細な幼馴染。' }
+        ],
+        'drama-eien-no-kino': [
+          { name: '橋本浩一', archetype: '陽キャムード系', desc: '明るく人懐っこい笑顔で満の日常を照らす高校生。' },
+          { name: '山田満', archetype: '一途ストレート系', desc: '浩一への深い想いを胸に、真っ直ぐな愛を貫く高校生。' }
+        ],
+        'drama-fukou-kun': [
+          { name: '福原幸多', archetype: '不器用繊細系', desc: '不運体質で気弱なところがあるが、直哉との時間で前向きになる高校生。' },
+          { name: '篠宮直哉', archetype: '一途ストレート系', desc: '幸多に対して真っ直ぐで甘い想いを注ぐ高校生。' }
+        ],
+        'drama-sugar-dog-life': [
+          { name: '桜庭唯純', archetype: 'ツンデレ照れ屋系', desc: '警察官として真面目に頑張りつつ、恭之介の優しさに照れる青年。' },
+          { name: '天沢恭之介', archetype: 'お兄さん包容力系', desc: '手料理と穏やかな気遣いで唯純の心をほぐす包容力のある大人。' }
+        ],
+        'drama-ameiro-paradox': [
+          { name: '尾上聡', archetype: '不器用繊細系', desc: '真面目で気苦労が絶えないが、蕪木との距離に揺れる週刊誌記者。' },
+          { name: '蕪木元治', archetype: '陽キャムード系', desc: '自由奔放で明るいノリで尾上を振り回しつつ惹かれ合うカメラマン。' }
+        ],
+        'drama-sahara-toki': [
+          { name: '土岐利己', archetype: '一途ストレート系', desc: '佐原先生への真っ直ぐな恋心を隠さず突き進むピュアな高校生。' },
+          { name: '佐原一狼', archetype: 'お兄さん包容力系', desc: '生徒思いで穏やかな包容力を持つ高校教師。' }
+        ],
+        'drama-miman-mikaku': [
+          { name: '水無瀬仁', archetype: 'クール無口系', desc: '感情を表に出しにくいクールな佇まいの高校生。' },
+          { name: '蛭川晴喜', archetype: '不器用繊細系', desc: '不器用ながらも仁との秘密を大切に抱える高校生。' }
+        ],
+        'drama-40-made-ni': [
+          { name: '十条雀', archetype: '不器用繊細系', desc: '40歳を前にリストを叶えていく中で、自分の本音に気づく部下。' },
+          { name: '田中慶司', archetype: 'お兄さん包容力系', desc: '落ち着いた気配りと優しさで雀を支える上司。' }
+        ],
+        'drama-kimi-ni-wa-todokanai': [
+          { name: '杉本カケル', archetype: '陽キャムード系', desc: '明るく真っ直ぐな性格で、ヤマトへの想いを胸に走る高校生。' },
+          { name: '窪田ヤマト', archetype: '不器用繊細系', desc: 'カケルへの想いを抱えながらも、すれ違いに心を痛める幼馴染。' }
+        ],
+        'drama-jack-o-frost': [
+          { name: '奥沢律', archetype: '不器用繊細系', desc: '記憶の曖昧さに戸惑いながらも、郁哉との時間を大切に想うイラストレーター。' },
+          { name: '池上郁哉', archetype: '一途ストレート系', desc: '律への想いを真っ直ぐに抱き続け、寄り添うデザイナー。' }
+        ],
+        'drama-bokura-no-shokutaku': [
+          { name: '穂積豊', archetype: '不器用繊細系', desc: '人との距離をとりがちだったが、食卓を囲むことで心を開いていく会社員。' },
+          { name: '上田穣', archetype: '甘え上手可愛げ系', desc: '素直で人懐っこい笑顔で豊との距離を縮める小学生。' }
+        ],
+        'drama-zettai-bl': [
+          { name: 'モブ', archetype: '不器用繊細系', desc: 'BLフラグを必死に避けようとするが、周囲の展開に翻弄される主人公。' },
+          { name: '菊池', archetype: '一途ストレート系', desc: '真っ直ぐで純粋な気持ちを向ける同級生。' }
+        ],
+        'drama-old-fashion': [
+          { name: '野末慶司', archetype: '大人余裕系', desc: '穏やかで落ち着いた大人の余裕を持つ49歳の管理職。' },
+          { name: '外川陽一', archetype: 'お兄さん包容力系', desc: '野末を真っ直ぐ慕い、年上の余裕と頼もしさも見せる部下。' }
+        ],
+        'drama-pornographer': [
+          { name: '木島理生', archetype: '大人余裕系', desc: '独特の雰囲気と大人の色気・余裕を纏う小説家。' },
+          { name: '久住春彦', archetype: '一途ストレート系', desc: '木島への想いを真っ直ぐに貫く大学生・青年。' }
+        ],
+        'drama-life-senjou': [
+          { name: '伊東晃', archetype: '不器用繊細系', desc: '自分の気持ちに戸惑いながらも、西への想いを積み重ねていく人物。' },
+          { name: '西川色', archetype: '一途ストレート系', desc: '晃への想いを真っ直ぐに伝え続ける情熱的な存在。' }
+        ],
+        'drama-his-series': [
+          { name: '井川迅', archetype: '不器用繊細系', desc: '自分の想いや周囲との間で揺れ動く繊細なキャラクター。' },
+          { name: '日比野渚', archetype: '一途ストレート系', desc: '自分らしい生き方と大切な人への想いを真っ直ぐ見つめる存在。' }
+        ],
+        'drama-smells-like': [
+          { name: '三ノ輪光', archetype: '不器用繊細系', desc: '繊細な感情を抱えながら青春の日々を生きる少年。' },
+          { name: '夢野太郎', archetype: '陽キャムード系', desc: '周囲の空気を明るく動かす自由な魅力を持つ少年。' }
+        ],
+        'drama-bl-shuen': [
+          { name: '赤藤優一郎', archetype: 'ツンデレ照れ屋系', desc: '人気俳優としての顔と、青柳の前で見せる照れや独占欲を持つ存在。' },
+          { name: '青柳萌', archetype: '甘え上手可愛げ系', desc: '赤藤への想いや可愛らしさが光る共演者・同居相手。' }
+        ],
+        'drama-suki-ya-nen': [
+          { name: '曽我久志', archetype: '陽キャムード系', desc: '関西弁の明るいテンポで周囲を和ませる営業マン。' },
+          { name: '野末栄吉', archetype: 'ツンデレ照れ屋系', desc: '照れや不器用さを見せつつも、久志との距離に心惹かれる存在。' }
+        ],
+        'drama-mitsuya-sensei': [
+          { name: '三ツ矢歩', archetype: 'お兄さん包容力系', desc: '手料理で心をほぐす穏やかな包容力を持つ漫画家。' },
+          { name: '石田凪', archetype: '甘え上手可愛げ系', desc: '三ツ矢先生の料理や距離感に素直に反応するアシスタント。' }
+        ],
+        'drama-ame-agari': [
+          { name: '奏振一郎', archetype: '不器用繊細系', desc: '過去の想いや現在の距離感に繊細に向き合う青年。' },
+          { name: '真城洸輔', archetype: '大人余裕系', desc: '落ち着いた眼差しで相手を受け止める大人の魅力を持つ存在。' }
+        ],
+        'drama-junai-joto': [
+          { name: '佐藤美鶴', archetype: '一途ストレート系', desc: '不器用ながらも真っ直ぐな想いを貫くキャラクター。' },
+          { name: '亀井円', archetype: 'ツンデレ照れ屋系', desc: '強がりや照れを抱えながらも、美鶴への想いに揺れる存在。' }
+        ],
+        'drama-therapy-game': [
+          { name: '三兎', archetype: 'ツンデレ照れ屋系', desc: '賭けから始まった関係の中で、本気の想いに揺れる存在。' },
+          { name: '静真', archetype: '大人余裕系', desc: '落ち着いた佇まいと駆け引きの余裕を見せる存在。' }
+        ],
+        'drama-contrast': [
+          { name: '青山千秋', archetype: '不器用繊細系', desc: '対照的な魅力の中で、自分の感情に揺れ動く高校生。' },
+          { name: '翔平', archetype: '一途ストレート系', desc: '千秋への想いを真っ直ぐに見つめる高校生。' }
+        ],
+        'drama-senpai-danjite': [
+          { name: '柳瀬淳', archetype: '一途ストレート系', desc: '後輩への想いを真っ直ぐに貫く先輩。' },
+          { name: '今川ふみ', archetype: '甘え上手可愛げ系', desc: '先輩とのやり取りの中で可愛らしさを見せる後輩。' }
+        ],
+        'drama-mikuro-shumatsu': [
+          { name: '真澄', archetype: '不器用繊細系', desc: '限られた時間の中で大切な人への想いを抱える高校生。' },
+          { name: '仁科', archetype: 'クール無口系', desc: '静かな佇まいの奥に深い想いを秘める高校生。' }
+        ],
+        'drama-nekoyashiki-kun': [
+          { name: '猫屋敷守', archetype: '不器用繊細系', desc: '承認欲求や創作への想いに揺れる同人作家。' },
+          { name: '風間一星', archetype: '陽キャムード系', desc: '明るい勢いと行動力で周囲を動かす存在。' }
+        ],
+        'drama-takumi-kun': [
+          { name: '葉山託生', archetype: '不器用繊細系', desc: '繊細で傷つきやすい心を持ちながらも、義一と心を通わせる高校生。' },
+          { name: '崎義一', archetype: 'ツンデレ照れ屋系', desc: 'ぶっきらぼうな態度の裏に託生への深い想いを隠す高校生。' }
+        ],
+        'drama-kare-ga-boku-ni': [
+          { name: '氷川徹', archetype: '一途ストレート系', desc: '真澄への想いに真っ直ぐ向き合う高校生。' },
+          { name: '赤城真澄', archetype: 'ツンデレ照れ屋系', desc: '素直になれない照れや意地を見せつつ惹かれ合う高校生。' }
+        ],
+        'drama-kiss-wa-sosa': [
+          { name: '多古井平助', archetype: '陽キャムード系', desc: '軽快なテンポと明るさで捜査の場を和ませる存在。' },
+          { name: '塩野秀', archetype: 'クール無口系', desc: '落ち着いた冷静さと距離感の近さが魅力のバディ。' }
+        ],
+        'drama-kimi-wa-natsu': [
+          { name: '戸田渉', archetype: '一途ストレート系', desc: '夏の季節に揺れる想いを真っ直ぐに見つめる高校生。' },
+          { name: '佐伯千晴', archetype: '不器用繊細系', desc: '初々しく繊細な感情を抱えながら距離を縮める高校生。' }
+        ],
+        'drama-100-nichi-go': [
+          { name: '春日佑馬', archetype: '不器用繊細系', desc: '残された時間を意識しながら、相手への想いを深める青年。' },
+          { name: '長谷川樹', archetype: '大人余裕系', desc: '落ち着いた眼差しで日々を慈しむ青年。' }
+        ],
+        'drama-fukami-kun': [
+          { name: '梶彰弘', archetype: 'ツンデレ照れ屋系', desc: '深見の距離感に照れや戸惑いを見せつつ惹かれる会社員。' },
+          { name: '深見悠', archetype: '大人余裕系', desc: '余裕のある態度と距離感の近さで相手を翻弄する会社員。' }
+        ],
+        'drama-fake-factory': [
+          { name: '四ツ谷良', archetype: '陽キャムード系', desc: '嘘や勝負を楽しむ明るい勢いを持つキャラクター。' },
+          { name: '志藤全', archetype: 'クール無口系', desc: '冷静でクールな視線を向けるキャラクター。' }
+        ],
+        'drama-sekigae': [
+          { name: '間山晴', archetype: '不器用繊細系', desc: '後ろの席からの視線にドキドキし、心が揺れる高校生。' },
+          { name: '朝宮光星', archetype: '一途ストレート系', desc: '晴への真っ直ぐな好意を隠さない高校生。' }
+        ],
+        'drama-eigyo-desu-kara': [
+          { name: '葦原廉', archetype: '不器用繊細系', desc: '仕事上の関係から本気の恋へと心が揺れる営業担当。' },
+          { name: '久慈一清', archetype: '大人余裕系', desc: '落ち着いた余裕と魅力で葦原を惹きつける相手。' }
+        ],
+        'drama-omae-no-ho-kara': [
+          { name: '青葉大和', archetype: 'ツンデレ照れ屋系', desc: '駆け引きや照れを見せつつも、本音に揺れる存在。' },
+          { name: '桐谷奏', archetype: '甘え上手可愛げ系', desc: '素直さと可愛らしさで距離を縮める存在。' }
+        ],
+        'drama-katekyo-kishi': [
+          { name: '岸騎士', archetype: '一途ストレート系', desc: '真っ直ぐな姿勢で家庭教師として向き合うキャラクター。' },
+          { name: '高杉徹', archetype: '甘え上手可愛げ系', desc: '岸との距離が縮まる中で可愛げを見せる生徒。' }
+        ],
+        'drama-if-no-sekai': [
+          { name: '加納彰人', archetype: '不器用繊細系', desc: '並行世界と現実の狭間で揺れ動く繊細な心を持つ存在。' },
+          { name: '大狼誠司', archetype: '一途ストレート系', desc: 'どの世界でも彰人への想いを真っ直ぐに貫く存在。' }
+        ],
+        'drama-oneroom-angel': [
+          { name: '幸紀', archetype: '不器用繊細系', desc: '生きる気力を失いかけていた青年。天使との暮らしで少しずつ心を取り戻す。' },
+          { name: '天使', archetype: '甘え上手可愛げ系', desc: '記憶を失った純粋で愛らしい天使。幸紀のそばで無垢な魅力を放つ。' }
+        ]
+      };
+
+      INITIAL_DRAMAS.forEach((drama, dIdx) => {
+        const isOneRoom = drama.id === 'drama-oneroom-angel';
+        const pairCasts = isOneRoom
+          ? [
+              { name: '上杉柊平', group: '' },
+              { name: '西村拓哉', group: '' }
+            ]
+          : drama.castList;
+
+        const specs = charSpecsByDrama[drama.id];
+        if (specs && specs.length >= 2) {
+          specs.forEach((sp, idx) => {
+            const castObj = pairCasts[idx] || pairCasts[0] || { name: '', group: '' };
+            const validArchetype = GENRE_TYPES.includes(sp.archetype)
+              ? sp.archetype
+              : inferNaturalArchetype(sp.name, sp.desc, castObj.name, dIdx * 2 + idx);
+            list.push({
+              id: `main-core-${counter++}`,
+              name: sp.name,
+              archetype: validArchetype,
+              cast: castObj.name,
+              group: castObj.group,
+              drama: drama.title,
+              description: sp.desc
+            });
+          });
+        } else {
+          pairCasts.slice(0, 2).forEach((castObj, idx) => {
+            const cName = `${drama.title.slice(0, 6)}・メイン${idx + 1}`;
+            const desc = `${drama.title} に登場するメインキャラクター。`;
+            list.push({
+              id: `main-core-${counter++}`,
+              name: cName,
+              archetype: inferNaturalArchetype(cName, desc, castObj.name, dIdx * 2 + idx),
+              cast: castObj.name,
+              group: castObj.group,
+              drama: drama.title,
+              description: desc
+            });
+          });
+        }
+      });
+
+      const extraTemplates = [
+        { name: '日置朝陽（修学旅行・交際編）', archetype: '不器用繊細系', drama: '修学旅行で仲良くないグループに入りました（1 / 2）', cast: '藤本洸大', group: '', desc: '交際へと歩み出した後の揺れる気持ちと真っ直ぐさを見せる日置朝陽。' },
+        { name: '渡会紬嵩（修学旅行・交際編）', archetype: '一途ストレート系', drama: '修学旅行で仲良くないグループに入りました（1 / 2）', cast: '簡秀吉', group: '', desc: '大切な人を想う熱量と不器用な優しさが際立つ渡会紬嵩。' },
+        { name: '文原一良（上司）', archetype: '不器用繊細系', drama: '普通の恋愛', cast: '古川雄輝', group: '', desc: '過去の傷を抱えながらも慶伊と向き合う文原一良。' },
+        { name: '東慶伊（年下部下）', archetype: 'クール無口系', drama: '普通の恋愛', cast: '長野凌大', group: '原因は自分にある。', desc: '淡々とした佇まいの奥に深い愛情を持つ東慶伊。' },
+        { name: '五藤直也（元・校内トップ）', archetype: 'ツンデレ照れ屋系', drama: 'しもべの王子様', cast: '小川史記', group: 'BUDDiiS', desc: '強がりつつも高明との距離に揺れる五藤直也。' },
+        { name: '佐藤高明（ベンチャー社長）', archetype: '一途ストレート系', drama: 'しもべの王子様', cast: '瀬戸利樹', group: '', desc: '立場が変わっても直也へ真っ直ぐな想いを貫く佐藤高明。' },
+        { name: '湊晃（Season2・コインランドリー）', archetype: 'お兄さん包容力系', drama: 'みなと商事コインランドリー（1 / 2）', cast: '草川拓弥', group: '超特急', desc: '恋人同士として歩む中でさらに優しさと照れが増す湊晃。' },
+        { name: '香月慎太郎（Season2・一途な年下）', archetype: '甘え上手可愛げ系', drama: 'みなと商事コインランドリー（1 / 2）', cast: '西垣匠', group: '', desc: '晃への真っ直ぐな愛情と甘えん坊な一面が光る香月慎太郎。' },
+        { name: '平良一成（Season2・一途なカメラマン）', archetype: '不器用繊細系', drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）', cast: '萩原利久', group: '', desc: '清居への想いを軸に成長していく平良一成。' },
+        { name: '清居奏（Season2・輝く表現者）', archetype: 'ツンデレ照れ屋系', drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）', cast: '八木勇征', group: 'FANTASTICS', desc: '表現者としての輝きと平良への素直な想いを併せ持つ清居奏。' },
+        { name: '平良一成（劇場版）', archetype: '不器用繊細系', drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）', cast: '萩原利久', group: '', desc: '社会へ踏み出す中で互いを思いやる尊さを見つめ直す平良一成。' },
+        { name: '清居奏（劇場版）', archetype: 'ツンデレ照れ屋系', drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）', cast: '八木勇征', group: 'FANTASTICS', desc: '確かな愛と誇りを胸に歩み続ける清居奏。' },
+        { name: '宮田晃啓（Season2）', archetype: 'ツンデレ照れ屋系', drama: '恋をするなら二度目が上等（Season1 / Season2）', cast: '長谷川慎', group: 'THE RAMPAGE', desc: '大人の関係の中で素直な感情を少しずつ見せる宮田晃啓。' },
+        { name: '岩永崇（Season2）', archetype: '大人余裕系', drama: '恋をするなら二度目が上等（Season1 / Season2）', cast: '古屋呂敏', group: '', desc: '落ち着いた包容力で晃啓を支え続ける岩永崇。' },
+        { name: '間宮棗（Season2）', archetype: 'お兄さん包容力系', drama: 'コスメティック・プレイラバー（Season1 / Season2）', cast: '奥野壮', group: '', desc: '仕事も同居生活も大切に歩む間宮棗。' },
+        { name: '佐橋斗真（Season2）', archetype: '甘え上手可愛げ系', drama: 'コスメティック・プレイラバー（Season1 / Season2）', cast: '豊田裕大', group: '', desc: '棗への一途さと甘さがさらに深まる佐橋斗真。' }
+      ];
+
+      extraTemplates.forEach((tpl, idx) => {
+        list.push({
+          id: `main-extra-${idx + 1}`,
+          name: tpl.name,
+          archetype: tpl.archetype,
+          cast: tpl.cast,
+          group: tpl.group,
+          drama: tpl.drama,
+          description: tpl.desc
+        });
+      });
+
+      const singlePairDramas = new Set([
+        'PUNKS△TRIANGLE＜パンクス・トライアングル＞',
+        'ふったらどしゃぶり（本編 / メロウレイン）',
+        '陽キャ集団にいる芹沢は、俺の前だと様子がおかしい',
+        '青と碧',
+        'あなたを殺す旅'
+      ]);
+
+      const padCandidates = list.filter((c) => !singlePairDramas.has(c.drama));
+      let padCursor = 0;
+      while (list.length < 150 && padCandidates.length > 0) {
+        const base = padCandidates[padCursor % padCandidates.length];
+        padCursor += 1;
+        const seq = list.length + 1;
+        list.push({
+          id: `main-pad-${seq}`,
+          name: `${base.name}・Episode${seq}`,
+          archetype: base.archetype,
+          cast: base.cast,
+          group: base.group,
+          drama: base.drama,
+          description: `${base.drama} における印象的なシーンや表情が光るキャラクター。`
+        });
+      }
+
+      const allowedMainByDrama = {
+        'PUNKS△TRIANGLE＜パンクス・トライアングル＞': new Set(['純浦千明', '江永歩／アイ']),
+        'ふったらどしゃぶり（本編 / メロウレイン）': new Set(['半澤整', '一顕']),
+        '陽キャ集団にいる芹沢は、俺の前だと様子がおかしい': new Set(['鈴木創', '芹沢遥人']),
+        '青と碧': new Set(['山村碧', '葉山青']),
+        'あなたを殺す旅': new Set(['片岡錦司', '小田島漣'])
+      };
+
+      const seenSinglePairKeys = new Set();
+      const normalizedList = list.filter((c) => {
+        if (String(c.name || '').includes('湊明日香')) return false;
+        if (Object.prototype.hasOwnProperty.call(allowedMainByDrama, c.drama)) {
+          if (String(c.id || '').includes('-pad-')) return false;
+          if (!allowedMainByDrama[c.drama].has(c.name)) return false;
+          const uniqueKey = `${c.drama}::${c.name}`;
+          if (seenSinglePairKeys.has(uniqueKey)) return false;
+          seenSinglePairKeys.add(uniqueKey);
+        }
+        return true;
+      });
+
+      const doshaburiCastByChar = {
+        '半澤整': { cast: '伊藤あさひ', group: '' },
+        '一顕': { cast: '武藤潤', group: '原因は自分にある。' }
+      };
+
+      return normalizedList.map((c, i) => {
+        const fixedDoshaburi =
+          c.drama === 'ふったらどしゃぶり（本編 / メロウレイン）' && doshaburiCastByChar[c.name]
+            ? doshaburiCastByChar[c.name]
+            : null;
+        const nextCast = fixedDoshaburi ? fixedDoshaburi.cast : c.cast;
+        const nextGroup = fixedDoshaburi ? fixedDoshaburi.group : c.group;
+        return {
+          ...c,
+          cast: nextCast,
+          group: nextGroup,
+          archetype: GENRE_TYPES.includes(c.archetype)
+            ? c.archetype
+            : inferNaturalArchetype(c.name, c.description, nextCast, i)
+        };
+      });
+    }
+
+    const INITIAL_SUB_CHARACTERS = [
+      {
+        id: 'sub-1',
+        name: '堀田颯斗',
+        cast: '清水海李',
+        group: '',
+        drama: '修学旅行で仲良くないグループに入りました（1 / 2）',
+        category: 'サブキャラ・陽キャグループ・風見野高校「四天王」の一人',
+        description: '誰とでも仲良くなれるコミュ力の持ち主で、日置とは中学の同級生。明るいムードメーカー。'
+      },
+      {
+        id: 'sub-2',
+        name: '守崎尚哉',
+        cast: '桜木雅哉',
+        group: '原因は自分にある。',
+        drama: '修学旅行で仲良くないグループに入りました（1 / 2）',
+        category: 'サブキャラ・陽キャグループ・風見野高校「四天王」の一人',
+        description: 'クールに見えて気配り上手なアシスト役。ヘッドフォンが大切なアイテム。'
+      },
+      {
+        id: 'sub-3',
+        name: '仲里晴輝',
+        cast: '福田歩汰',
+        group: 'DXTEEN',
+        drama: '修学旅行で仲良くないグループに入りました（1 / 2）',
+        category: 'サブキャラ・陽キャグループ・風見野高校「四天王」の一人',
+        description: '愛嬌があり人懐っこい性格で、笑顔の裏に意外な一面も持つ四天王メンバー。'
+      },
+      {
+        id: 'sub-4',
+        name: '辻谷莱空',
+        cast: '山田健人',
+        group: '',
+        drama: '修学旅行で仲良くないグループに入りました（1 / 2）',
+        category: 'サブキャラ・親友枠・日置の親友・バドミントン部',
+        description: '日置の親友で同じバドミントン部所属。どのグループでも場を盛り上げる存在。'
+      },
+      {
+        id: 'sub-5',
+        name: '猪野俊佑',
+        cast: '新井元輝',
+        group: '',
+        drama: '修学旅行で仲良くないグループに入りました（1 / 2）',
+        category: 'サブキャラ・同級生・クラスメイト・バドミントン部所属',
+        description: 'バドミントン部の一員として高校生活や周囲の人間関係に関わる。'
+      },
+      {
+        id: 'sub-6',
+        name: '守崎遼翔',
+        cast: '三浦健人',
+        group: '',
+        drama: '修学旅行で仲良くないグループに入りました（1 / 2）',
+        category: 'サブキャラ・兄・家族枠・守崎尚哉の兄',
+        description: '尚哉の兄。日置と渡会の関係にいち早く気づき、温かく見守る頼れる兄貴分。'
+      },
+      {
+        id: 'sub-7',
+        name: '竹内知明',
+        cast: '木村魁希',
+        group: '',
+        drama: '陽キャ集団にいる芹沢は、俺の前だと様子がおかしい',
+        category: 'サブキャラ・陽キャグループ・陽キャ集団メンバー・秀才ツッコミ役',
+        description: '陽キャ集団の一人でクールな常識人。芹沢と鈴木の急接近に鋭くツッコミを入れる。'
+      },
+      {
+        id: 'sub-8',
+        name: '佐伯裕真',
+        cast: '田中笑太郎',
+        group: 'DXTEEN',
+        drama: '陽キャ集団にいる芹沢は、俺の前だと様子がおかしい',
+        category: 'サブキャラ・陽キャグループ・陽キャ集団メンバー・気遣い上手',
+        description: 'お洒落で気配りができるさわやかイケメン。陽キャ集団の一員として二人を見守る。'
+      },
+      {
+        id: 'sub-9',
+        name: '岩崎俊',
+        cast: '葉山侑樹',
+        group: '',
+        drama: '陽キャ集団にいる芹沢は、俺の前だと様子がおかしい',
+        category: 'サブキャラ・陽キャグループ・陽キャ集団メンバー・柔道部',
+        description: '陽キャ集団の一人で柔道部所属。素直で頼りがいがあり、鈴木のボディガード的存在に。'
+      },
+      {
+        id: 'sub-10',
+        name: '吉田宇臣',
+        cast: '青山凌大',
+        group: '',
+        drama: '青と碧',
+        category: 'サブキャラ・親友枠・高校時代からの友人',
+        description: '碧・青と高校時代から付き合う友人。明るく気遣いがあり二人を見守る。'
+      },
+      {
+        id: 'sub-11',
+        name: '飯田あたる',
+        cast: '宮澤佑',
+        group: '',
+        drama: '青と碧',
+        category: 'サブキャラ・先輩・同僚枠・大学友人・勤務先コンサル',
+        description: '碧の大学時代からの友人で、卒業後は青の勤務先にコンサルとして関わる。'
+      },
+      {
+        id: 'sub-12',
+        name: '英明日香',
+        cast: '奥智哉',
+        group: '',
+        drama: 'みなと商事コインランドリー（1 / 2）',
+        category: 'サブキャラ・親友枠・慎太郎の同級生・友人',
+        description: '慎太郎の同級生であり友人。佐久間柊と関わりながら物語を彩る。'
+      },
+      {
+        id: 'sub-13',
+        name: '佐久間柊',
+        cast: '稲葉友',
+        group: '',
+        drama: 'みなと商事コインランドリー（1 / 2）',
+        category: 'サブキャラ・ライバル・キーパーソン・塾講師',
+        description: '塾講師として登場し、湊や明日香たちと深く関わる重要人物。'
+      },
+      {
+        id: 'sub-14',
+        name: '佐久間孝之',
+        cast: '福士誠治',
+        group: '',
+        drama: 'みなと商事コインランドリー（1 / 2）',
+        category: 'サブキャラ・先輩・同僚枠・高校時代の水泳部顧問',
+        description: '湊が高校時代に憧れていた水泳部顧問。'
+      },
+      {
+        id: 'sub-15',
+        name: '旭颯太',
+        cast: '長野凌大',
+        group: '原因は自分にある。',
+        drama: 'みなと商事コインランドリー（1 / 2）',
+        category: 'サブキャラ・同級生・クラスメイト・シーズン2登場キャラクター',
+        description: 'シーズン2に登場し、慎太郎や周囲の関係に新たな風を吹き込む。'
+      },
+      {
+        id: 'sub-16',
+        name: '小山和希',
+        cast: '高野洸',
+        group: '',
+        drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）',
+        category: 'サブキャラ・同級生・クラスメイト・大学写真部の同級生',
+        description: '大学編で平良と出会い、平良と清居の関係に展開をもたらす人物。'
+      },
+      {
+        id: 'sub-17',
+        name: '城田',
+        cast: '坪根悠仁',
+        group: '',
+        drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）',
+        category: 'サブキャラ・同級生・クラスメイト・高校のクラスメイト',
+        description: '高校時代の平良や清居と同じクラスの同級生。'
+      },
+      {
+        id: 'sub-18',
+        name: '三木',
+        cast: '櫻井健人',
+        group: '',
+        drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）',
+        category: 'サブキャラ・同級生・クラスメイト・高校のクラスメイト',
+        description: '高校時代の平良や清居の周囲にいる同級生の一人。'
+      },
+      {
+        id: 'sub-19',
+        name: '入間',
+        cast: '染谷俊之',
+        group: '',
+        drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）',
+        category: 'サブキャラ・ライバル・キーパーソン・劇団の人気俳優',
+        description: '演劇の世界で清居の周囲に関わる人気俳優。'
+      },
+      {
+        id: 'sub-20',
+        name: '設楽克己',
+        cast: '落合モトキ',
+        group: '',
+        drama: '美しい彼（シーズン1 / シーズン2 / 劇場版）',
+        category: 'サブキャラ・ライバル・キーパーソン・シーズン2登場キャラクター',
+        description: 'シーズン2に登場し、平良や清居と関わる重要人物。'
+      },
+      {
+        id: 'sub-21',
+        name: '柘植将人',
+        cast: '浅香航大',
+        group: '',
+        drama: '30歳まで童貞だと魔法使いになれるらしい',
+        category: 'サブキャラ・親友枠・安達の大学友人・小説家',
+        description: '安達の大学時代からの友人で恋愛小説家。宅配員の湊と惹かれ合う。'
+      },
+      {
+        id: 'sub-22',
+        name: '綿矢湊',
+        cast: 'ゆうたろう',
+        group: '',
+        drama: '30歳まで童貞だと魔法使いになれるらしい',
+        category: 'サブキャラ・ライバル・キーパーソン・宅配員',
+        description: '柘植が担当する宅配員の青年。まっすぐな人柄で柘植の心を動かす。'
+      },
+      {
+        id: 'sub-23',
+        name: '六角祐太',
+        cast: '草川拓弥',
+        group: '超特急',
+        drama: '30歳まで童貞だと魔法使いになれるらしい',
+        category: 'サブキャラ・先輩・同僚枠・営業部の後輩社員',
+        description: '営業部の明るい後輩社員で、湊とは大学時代からの仲間。'
+      },
+      {
+        id: 'sub-24',
+        name: '浦部健吾',
+        cast: '鈴之助',
+        group: '',
+        drama: '30歳まで童貞だと魔法使いになれるらしい',
+        category: 'サブキャラ・先輩・同僚枠・営業部の先輩社員',
+        description: '営業部の先輩社員として職場の日常に彩りを添える。'
+      },
+      {
+        id: 'sub-25',
+        name: '相多颯斗（あいだ・はやと）',
+        cast: '鈴木仁',
+        group: '',
+        drama: '消えた初恋',
+        category: 'サブキャラ・親友枠・青木の親友・クラスメイト',
+        description: '青木の親友である男子高校生。明るく社交的なムードメーカーで、青木や井田・橋下たちの恋と友情を温かくかき回す存在。'
+      },
+      {
+        id: 'sub-26',
+        name: '田中',
+        cast: '小宮璃央',
+        group: '',
+        drama: '高良くんと天城くん',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: '高良や天城と同じクラスの同級生。'
+      },
+      {
+        id: 'sub-27',
+        name: '香取',
+        cast: '鈴木康介',
+        group: '',
+        drama: '高良くんと天城くん',
+        category: 'サブキャラ・親友枠・天城の友人・理解者',
+        description: '天城の友人として、高良と天城の関係をそばで見守る存在。'
+      },
+      {
+        id: 'sub-28',
+        name: '山崎',
+        cast: '那須泰斗',
+        group: '',
+        drama: '高良くんと天城くん',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: '高良や天城たちの高校生活に関わるクラスメイト。'
+      },
+      {
+        id: 'sub-29',
+        name: '瀬川',
+        cast: '坂井翔',
+        group: '',
+        drama: '高良くんと天城くん',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: 'クラスの同級生として賑やかな空気をつくる。'
+      },
+      {
+        id: 'sub-30',
+        name: '土井',
+        cast: '坂口風詩',
+        group: '',
+        drama: '高良くんと天城くん',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: '高良や天城と同じクラスで過ごす同級生。'
+      },
+      {
+        id: 'sub-31',
+        name: '利瀬竜尚',
+        cast: '曽野舜太',
+        group: 'M!LK',
+        drama: '佐原先生と土岐くん',
+        category: 'サブキャラ・親友枠・土岐の友人・クラスメイト',
+        description: '土岐と同じクラスで過ごす友人として恋を見守る。'
+      },
+      {
+        id: 'sub-32',
+        name: '藤堂慎治',
+        cast: '松本大輝',
+        group: '',
+        drama: '佐原先生と土岐くん',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: '学園の同級生として土岐たちの日常に関わる。'
+      },
+      {
+        id: 'sub-33',
+        name: '藤堂拓也',
+        cast: '百瀬拓実',
+        group: '',
+        drama: '佐原先生と土岐くん',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: '学園生活の中で土岐や周囲と関わる同級生。'
+      },
+      {
+        id: 'sub-34',
+        name: '猫戸湊',
+        cast: '堀海登',
+        group: '',
+        drama: '佐原先生と土岐くん',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: '学園のクラスメイトとして物語に彩りを添える。'
+      },
+      {
+        id: 'sub-35',
+        name: '白石（白石優人）',
+        cast: '髙松アロハ',
+        group: '超特急',
+        drama: '恋をするなら二度目が上等（Season1 / Season2）',
+        category: 'サブキャラ・ライバル・キーパーソン・岩永の助手',
+        description: '大学准教授・岩永崇の助手。岩永に好意を抱きつつ宮田をライバル視しながらも、Season2では背中を押す場面も見せる存在。'
+      },
+      {
+        id: 'sub-36',
+        name: '南条敦',
+        cast: '曽野舜太',
+        group: 'M!LK',
+        drama: 'コスメティック・プレイラバー（Season1 / Season2）',
+        category: 'サブキャラ・先輩・同僚枠・メイクアップアーティスト',
+        description: '棗と斗真の先輩にあたるメイクアップアーティスト。関西弁と兄貴肌が魅力。'
+      },
+      {
+        id: 'sub-37',
+        name: '佐橋天真',
+        cast: '押田岳',
+        group: '',
+        drama: 'コスメティック・プレイラバー（Season1 / Season2）',
+        category: 'サブキャラ・兄・家族枠・斗真の兄',
+        description: '佐橋斗真の兄として登場し、斗真と棗の関係に波紋を広げる。'
+      },
+      {
+        id: 'sub-38',
+        name: '春川汰一',
+        cast: '米村知希',
+        group: '',
+        drama: 'コスメティック・プレイラバー（Season1 / Season2）',
+        category: 'サブキャラ・先輩・同僚枠・棗や斗真の後輩',
+        description: '仕事に真面目な頑張り屋で、少しおっちょこちょいな一面も持つ後輩。'
+      },
+      {
+        id: 'sub-39',
+        name: '田之内',
+        cast: '中村優一',
+        group: '',
+        drama: 'コスメティック・プレイラバー（Season1 / Season2）',
+        category: 'サブキャラ・先輩・同僚枠・棗が憧れる元BA',
+        description: '棗が美容部員を目指すきっかけとなった存在。'
+      },
+      {
+        id: 'sub-40',
+        name: '佐久間はじめ',
+        cast: '宇佐卓真',
+        group: '',
+        drama: '25時、赤坂で',
+        category: 'サブキャラ・先輩・同僚枠・羽山と同期の俳優・共演者',
+        description: 'ドラマ「昼のゆめ」の共演者で羽山と同期。ムードメーカー的立ち位置。'
+      },
+      {
+        id: 'sub-41',
+        name: '山瀬一真',
+        cast: '南雲奨馬',
+        group: '',
+        drama: '25時、赤坂で',
+        category: 'サブキャラ・ライバル・キーパーソン・佐久間の後輩・共演者',
+        description: '持ち前のコミュ力で白崎に接し、羽山の心を揺さぶる後輩俳優。'
+      },
+      {
+        id: 'sub-42',
+        name: '三原望',
+        cast: '篠原悠伸',
+        group: '',
+        drama: '25時、赤坂で',
+        category: 'サブキャラ・親友枠・大学演劇サークルの理解者',
+        description: '羽山や白崎と大学時代に同じ演劇サークルに所属していた理解者。'
+      },
+      {
+        id: 'sub-43',
+        name: '篠田翔太',
+        cast: '橋本淳',
+        group: '',
+        drama: '25時、赤坂で',
+        category: 'サブキャラ・先輩・同僚枠・白崎のマネージャー',
+        description: '白崎の才能に期待を寄せ、全力で支えるマネージャー。'
+      },
+      {
+        id: 'sub-44',
+        name: '横山智紀',
+        cast: '宇佐卓真',
+        group: '',
+        drama: 'ひだまりが聴こえる',
+        category: 'サブキャラ・親友枠・太一の友人・テニスサークル',
+        description: '太一の友人として大学生活や周囲の人間関係を彩る。'
+      },
+      {
+        id: 'sub-45',
+        name: '安田哲',
+        cast: '夏生大湖',
+        group: '',
+        drama: 'ひだまりが聴こえる',
+        category: 'サブキャラ・親友枠・太一の友人・映研サークル',
+        description: '太一の友人として、航平や太一の日常を見守る仲間。'
+      },
+      {
+        id: 'sub-46',
+        name: '藤野孝介',
+        cast: '田中偉登',
+        group: '',
+        drama: '君には届かない。',
+        category: 'サブキャラ・親友枠・カケルの友人・クラスメイト',
+        description: 'カケルのよき理解者であり、明るい性格で周囲を和ませる。'
+      },
+      {
+        id: 'sub-47',
+        name: '保坂唯',
+        cast: '松本怜生',
+        group: '',
+        drama: '君には届かない。',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: 'ヤマトとカケルの関係にいち早く気づき、そっと寄り添う。'
+      },
+      {
+        id: 'sub-48',
+        name: '天宮颯一郎',
+        cast: '百瀬拓実',
+        group: '',
+        drama: '君には届かない。',
+        category: 'サブキャラ・同級生・クラスメイト',
+        description: '保坂とともに二人を見守る癒やし系のクラスメイト。'
+      },
+      {
+        id: 'sub-49',
+        name: '辻村朔',
+        cast: '押田岳',
+        group: '',
+        drama: '不幸くんはキスするしかない！',
+        category: 'サブキャラ・親友枠・直哉の友人',
+        description: '直哉の友人で、面倒見の良い存在。'
+      },
+      {
+        id: 'sub-50',
+        name: '榊当麻',
+        cast: '平本健',
+        group: 'DXTEEN',
+        drama: '席替えしたら、どうやら後ろの男が俺のこと好きらしい',
+        category: 'サブキャラ・親友枠・朝宮の友人・一軍グループ',
+        description: '朝宮と同じ一軍グループの高校生。軽口をたたきながらも空気を読むのがうまく、場を和ませながらさりげなく背中を押す存在。'
+      },
+      {
+        id: 'sub-51',
+        name: '常川田光希',
+        cast: '飯島颯',
+        group: 'SUPER★DRAGON',
+        drama: '席替えしたら、どうやら後ろの男が俺のこと好きらしい',
+        category: 'サブキャラ・親友枠・落ち着いた理解者',
+        description: '落ち着いた雰囲気をまとっており、席替えから始まる恋模様に静かに理解を示しつつ、時折核心を突く言葉で背中を押す存在。'
+      },
+      {
+        id: 'sub-52',
+        name: '朝日海帆',
+        cast: '堀海登',
+        group: '',
+        drama: 'あなたを殺す旅',
+        category: 'サブキャラ・親友枠・小田島の親友・組員',
+        description: '人懐っこく明るい性格で小田島の親友。片岡への憧れを抱きながら物語の重要な記憶とつながる存在。'
+      }
+    ];
+
+    /* 8問診断（メインキャラ・サブキャラ・作品）質問定義 */
+    const MAIN_CHAR_QUESTIONS = [
+      {
+        q: '【メイン1/8】恋が始まるきっかけとして心惹かれるのは？',
+        options: [
+          { label: 'ふとした視線や距離が縮まる瞬間からじわじわ惹かれる', keys: ['delicate', 'deep'] },
+          { label: '真っ直ぐな想いや言葉がストレートに胸へ届く', keys: ['straight', 'passionate'] },
+          { label: '軽口や照れ隠し、ツンデレなやり取りにドキッとする', keys: ['tsundere', 'playful'] },
+          { label: '頼もしさや大人っぽい余裕に包み込まれる', keys: ['older', 'mature'] }
+        ]
+      },
+      {
+        q: '【メイン2/8】二人の関係において一番ときめくシチュエーションは？',
+        options: [
+          { label: '同じ部屋や屋根の下で過ごす何気ない日常・同居時間', keys: ['older', 'deep'] },
+          { label: '学校や職場など、周囲に内緒のドキドキする空気', keys: ['straight', 'tsundere'] },
+          { label: 'お互いの弱さや不器用さを分かち合う深い瞬間', keys: ['delicate', 'mature'] },
+          { label: '笑顔や明るい掛け合いで心が弾む瞬間', keys: ['bright', 'playful'] }
+        ]
+      },
+      {
+        q: '【メイン3/8】メインキャラに求める「不器用さ・可愛げ」のタイプは？',
+        options: [
+          { label: '言葉が足りなかったり、感情が顔に出てしまう不器用さ', keys: ['delicate', 'tsundere'] },
+          { label: '一途すぎて周りが見えなくなるほどの真っ直ぐさ', keys: ['straight', 'passionate'] },
+          { label: '普段はクールなのに二人きりだと甘えてくる可愛げ', keys: ['cool', 'playful'] },
+          { label: '落ち着いた余裕がありつつ、たまに垣間見える本音', keys: ['mature', 'older'] }
+        ]
+      },
+      {
+        q: '【メイン4/8】メインキャラの「眼差し・表情」で一番惹かれるのは？',
+        options: [
+          { label: '相手だけを見つめる静かで熱量のある眼差し', keys: ['straight', 'deep'] },
+          { label: '少し困ったような、でも優しい微笑み', keys: ['delicate', 'older'] },
+          { label: '挑発的だったり、照れて目をそらす表情', keys: ['tsundere', 'cool'] },
+          { label: '太陽のように明るくパッと花が咲く笑顔', keys: ['bright', 'playful'] }
+        ]
+      },
+      {
+        q: '【メイン5/8】恋のすれ違いや壁にぶつかったとき、どんな乗り越え方が好き？',
+        options: [
+          { label: 'ぶつかり合いながらも本音をぶつけ合って分かり合う', keys: ['passionate', 'straight'] },
+          { label: '時間をかけて少しずつ心を開き、寄り添い続ける', keys: ['delicate', 'deep'] },
+          { label: '気遣いや行動でさりげなく相手を支え抜く', keys: ['older', 'mature'] },
+          { label: '照れや意地を乗り越えて素直な一言を伝える', keys: ['tsundere', 'playful'] }
+        ]
+      },
+      {
+        q: '【メイン6/8】日常の中で一緒に過ごすならどんな時間が理想？',
+        options: [
+          { label: '一緒にごはんを食べたり、部屋でまったり過ごす時間', keys: ['older', 'delicate'] },
+          { label: '笑い声が絶えない賑やかで楽しいお出かけ', keys: ['bright', 'playful'] },
+          { label: '静かな空間で互いの気配を感じながら過ごす時間', keys: ['cool', 'deep'] },
+          { label: '手をつないだり、ふとした触れ合いに緊張する時間', keys: ['straight', 'passionate'] }
+        ]
+      },
+      {
+        q: '【メイン7/8】メインキャラの「声・トーン」のイメージで惹かれるのは？',
+        options: [
+          { label: '低めで落ち着いた、安心感を与えるトーン', keys: ['older', 'cool', 'mature'] },
+          { label: '少し高めや柔らかめで、親しみやすく甘さがあるトーン', keys: ['bright', 'playful', 'delicate'] },
+          { label: '真っ直ぐで芯が通った、力強いトーン', keys: ['straight', 'passionate'] },
+          { label: 'ぶっきらぼうに見えて、どこか優しいトーン', keys: ['tsundere', 'deep'] }
+        ]
+      },
+      {
+        q: '【メイン8/8】あなたにとっての「理想のメイン推し」を一言で表すなら？',
+        options: [
+          { label: '「どこまでも一途で、心を丸ごと預けられる存在」', keys: ['straight', 'passionate', 'older'] },
+          { label: '「繊細で愛おしく、守ってあげたくなる存在」', keys: ['delicate', 'deep', 'playful'] },
+          { label: '「クールやツンデレの奥に熱い想いを秘めた存在」', keys: ['tsundere', 'cool', 'mature'] },
+          { label: '「一緒にいるだけで笑顔になれる明るい存在」', keys: ['bright', 'playful', 'straight'] }
+        ]
+      }
+    ];
+
+    const SUB_CHAR_QUESTIONS = [
+      {
+        q: '【サブ1/8】物語の脇を固めるサブキャラに一番求める役割は？',
+        options: [
+          { label: 'グループの空気を一気に明るくするムードメーカー', keys: ['mood', 'bright'] },
+          { label: '恋の行方や二人の距離感をそっと見守る理解者・親友', keys: ['watcher', 'friend'] },
+          { label: '物語の展開や感情を揺さぶるキーパーソン・ライバル', keys: ['keyperson', 'rival'] },
+          { label: '兄貴分や先輩として的確に助言・アシストする存在', keys: ['senior', 'assist'] }
+        ]
+      },
+      {
+        q: '【サブ2/8】サブキャラが放つ「名言・ひと言」で一番刺さるのは？',
+        options: [
+          { label: '「お前ら、いい加減気づけよ（笑）」と場をほぐす一言', keys: ['mood', 'friend'] },
+          { label: '「ちゃんと見てるから大丈夫」と背中を押す一言', keys: ['watcher', 'senior'] },
+          { label: '「そこ、気にならない？」と核心を突く一言', keys: ['keyperson', 'rival'] },
+          { label: '「困ったら俺に頼れ」とさりげなく助ける一言', keys: ['assist', 'senior'] }
+        ]
+      },
+      {
+        q: '【サブ3/8】同級生・友人・先輩・家族の中で、特に惹かれやすい枠は？',
+        options: [
+          { label: '気兼ねなく本音で話せる親友・同級生・クラスメイト枠', keys: ['friend', 'mood'] },
+          { label: '頼りがいがあって憧れる兄・先輩・同僚枠', keys: ['senior', 'assist'] },
+          { label: '登場するだけで空気が変わるライバル・キーパーソン枠', keys: ['keyperson', 'rival'] },
+          { label: '一歩引いたところから優しく見守る理解者枠', keys: ['watcher', 'assist'] }
+        ]
+      },
+      {
+        q: '【サブ4/8】サブキャラの「推しポイント」として外せないのは？',
+        options: [
+          { label: '気配り上手で、周囲の小さな変化にも気づくところ', keys: ['assist', 'watcher'] },
+          { label: 'クールで常識人なのに、鋭いツッコミを入れるところ', keys: ['keyperson', 'assist'] },
+          { label: '人懐っこく愛嬌があり、誰からも好かれるところ', keys: ['mood', 'friend'] },
+          { label: '穏やかで落ち着いていて、大人の余裕があるところ', keys: ['senior', 'watcher'] }
+        ]
+      },
+      {
+        q: '【サブ5/8】メイン二人の恋が進展するうえで、サブキャラにしてほしい動きは？',
+        options: [
+          { label: '自然なきっかけを作って、二人の距離を近づけてほしい', keys: ['assist', 'mood'] },
+          { label: '急かしたりせず、二人のペースを温かく見守ってほしい', keys: ['watcher', 'friend'] },
+          { label: 'あえて揺さぶりをかけて、本音を引き出してほしい', keys: ['keyperson', 'rival'] },
+          { label: '相談に乗って、迷いを晴らすヒントをくれてほしい', keys: ['senior', 'assist'] }
+        ]
+      },
+      {
+        q: '【サブ6/8】サブキャラが登場したとき、どんなシーンを期待する？',
+        options: [
+          { label: '部活やグループ、休憩時間でのワイワイした掛け合い', keys: ['mood', 'friend'] },
+          { label: '二人きりの会話で垣間見える、意外な優しさや本音', keys: ['watcher', 'keyperson'] },
+          { label: '頼れる兄や先輩、相談相手としてのアドバイス場面', keys: ['senior', 'assist'] },
+          { label: '恋の展開を左右する重要な一言や駆け引きの場面', keys: ['keyperson', 'rival'] }
+        ]
+      },
+      {
+        q: '【サブ7/8】サブキャラの「推しポイント」で特に刺さる雰囲気は？',
+        options: [
+          { label: '明るく人懐っこく、周囲を笑顔にするフレッシュさ', keys: ['mood', 'friend'] },
+          { label: '落ち着いた空気感と、大人の包容力・安心感', keys: ['senior', 'watcher'] },
+          { label: 'ミステリアスさやクールさの中に光る存在感', keys: ['keyperson', 'rival'] },
+          { label: '面倒見が良く、さりげなく助けてくれる頼もしさ', keys: ['assist', 'friend'] }
+        ]
+      },
+      {
+        q: '【サブ8/8】あなたにとっての「理想のサブ推し」を一言で表すなら？',
+        options: [
+          { label: '「いつもそばで笑わせてくれる最高の相棒・親友」', keys: ['mood', 'friend'] },
+          { label: '「そっと見守り、必要なときに支えてくれる理解者」', keys: ['watcher', 'assist'] },
+          { label: '「物語を面白くかき回す魅力的なキーパーソン」', keys: ['keyperson', 'rival'] },
+          { label: '「頼りになって憧れる兄貴分・先輩」', keys: ['senior', 'assist'] }
+        ]
+      }
+    ];
+
+    const DRAMA_QUESTIONS = [
+      {
+        q: '【作品1/8】今の気分に一番合う舞台・シチュエーションは？',
+        options: [
+          { label: '制服や青春のきらめきが詰まった学園・学生生活', tags: ['学園・青春'] },
+          { label: 'スーツや仕事場、大人の駆け引きが光るオフィス・大人', tags: ['大人・オフィス'] },
+          { label: '同じ空間で過ごす距離感や日常が尊い同居・ルームシェア', tags: ['同居・ルームシェア'] },
+          { label: '仲間やグループ、にぎやかな関係性が楽しい青春・群像', tags: ['グループ・仲間', '学園・青春'] }
+        ]
+      },
+      {
+        q: '【作品2/8】観終わったあとに残ってほしい余韻はどれ？',
+        options: [
+          { label: 'キュンと甘く、幸せな気持ちになれる胸キュン余韻', tags: ['甘々・胸キュン'] },
+          { label: '胸がぎゅっとなる切なさやエモさが心に残る余韻', tags: ['切なさ・エモ'] },
+          { label: '思わず笑ってリフレッシュできるコメディ余韻', tags: ['コメディ・笑える'] },
+          { label: '甘さも切なさもどちらも味わえる濃密な余韻', tags: ['甘々・胸キュン', '切なさ・エモ'] }
+        ]
+      },
+      {
+        q: '【作品3/8】作品選びで重視したい放送時期・視聴スタイルは？',
+        options: [
+          { label: '2026年秋・夏など、最新トレンドの話題作を楽しみたい', tags: ['2026年秋', '2026年夏', '2026年'] },
+          { label: '2020〜2024年の定番・名作シリーズをじっくり観たい', tags: ['2020〜2024年'] },
+          { label: '深夜枠ならではの少し大人びた空気や濃密さを味わいたい', tags: ['深夜枠'] },
+          { label: '時期にとらわれず、気分やテーマに合う作品を選びたい', tags: ['甘々・胸キュン', '切なさ・エモ', 'コメディ・笑える'] }
+        ]
+      },
+      {
+        q: '【作品4/8】二人の関係が縮まる過程で好きな展開は？',
+        options: [
+          { label: '勘違いや同居、ひょんなきっかけから距離が急接近する展開', tags: ['同居・ルームシェア', 'コメディ・笑える'] },
+          { label: 'すれ違いや不器用さを乗り越えて心が通じ合う展開', tags: ['切なさ・エモ'] },
+          { label: '真っ直ぐな想いと甘いやり取りが積み重なる展開', tags: ['甘々・胸キュン'] },
+          { label: '周囲の友人や仲間との関わりの中で恋が育つ展開', tags: ['グループ・仲間', '学園・青春'] }
+        ]
+      },
+      {
+        q: '【作品5/8】コメディ要素や笑い・テンポ感についてはどうしたい？',
+        options: [
+          { label: 'ツッコミや笑えるシーンが多めで楽しく観たい', tags: ['コメディ・笑える'] },
+          { label: '笑えるところもありつつ、恋の甘さもたっぷり欲しい', tags: ['コメディ・笑える', '甘々・胸キュン'] },
+          { label: 'シリアスや切なさ中心で、じっくり感情移入したい', tags: ['切なさ・エモ'] },
+          { label: '落ち着いたテンポで大人の空気感を味わいたい', tags: ['大人・オフィス'] }
+        ]
+      },
+      {
+        q: '【作品6/8】好きな「距離感・空気感」に近いのはどれ？',
+        options: [
+          { label: '甘酸っぱく初々しい、青春ならではの距離感', tags: ['学園・青春', '甘々・胸キュン'] },
+          { label: '少し大人で落ち着いた、深みのある距離感', tags: ['大人・オフィス', '切なさ・エモ'] },
+          { label: '生活感や近さがリアルに伝わる同居の距離感', tags: ['同居・ルームシェア'] },
+          { label: 'ワイワイ賑やかで元気をもらえる距離感', tags: ['グループ・仲間', 'コメディ・笑える'] }
+        ]
+      },
+      {
+        q: '【作品7/8】観る時間帯のイメージに一番近いのは？',
+        options: [
+          { label: '夜更かししながら浸りたい深夜タイム', tags: ['深夜枠', '切なさ・エモ'] },
+          { label: '休日やスキマ時間に明るく楽しみたいリラックスタイム', tags: ['甘々・胸キュン', 'コメディ・笑える'] },
+          { label: 'じっくり一気見して世界観に浸りたい時間', tags: ['切なさ・エモ', '同居・ルームシェア'] },
+          { label: '最新作をチェックしたいトレンドタイム', tags: ['2026年秋', '2026年夏', '2026年'] }
+        ]
+      },
+      {
+        q: '【作品8/8】今のあなたに一番響くキャッチコピーはどれ？',
+        options: [
+          { label: '「不器用でも真っ直ぐな想いが、心を熱くする」', tags: ['甘々・胸キュン', '学園・青春'] },
+          { label: '「切なくて美しい時間が、ずっと心に残る」', tags: ['切なさ・エモ'] },
+          { label: '「笑ってキュンとして、毎日が少し楽しくなる」', tags: ['コメディ・笑える', '甘々・胸キュン'] },
+          { label: '「そばにいるだけで特別になる、ふたりの時間」', tags: ['同居・ルームシェア', '大人・オフィス'] }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+     * 2. アプリケーション状態管理＆永続化（localStorage）
+     * ========================================================================= */
+    const STORAGE_KEYS = {
+      CUSTOM_DRAMAS: 'oshi_bl_custom_dramas_v1',
+      CUSTOM_MAIN_CHARS: 'oshi_bl_custom_main_chars_v1',
+      CUSTOM_SUB_CHARS: 'oshi_bl_custom_sub_chars_v1',
+      FAVORITES: 'oshi_bl_favorites_v1',
+      QUIZ_HISTORY: 'oshi_bl_quiz_history_v1',
+      ARCHETYPE_OVERRIDES: 'oshi_bl_archetype_overrides_v1'
+    };
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // ストレージ上限やプライベートモード時のフォールバック
+      }
+    }
+
+    const state = {
+      activeTab: 'dramas',
+      globalSearch: '',
+      selectedDramaTag: '',
+      selectedMainGenre: '',
+      favoriteFilter: 'all',
+      charQuizMode: 'main', // 'main' | 'sub'
+      charQuizAnswers: {},
+      charQuizResult: null,
+      dramaQuizAnswers: {},
+      dramaQuizResult: null,
+      customDramas: safeLoadJSON(STORAGE_KEYS.CUSTOM_DRAMAS, []),
+      customMainChars: safeLoadJSON(STORAGE_KEYS.CUSTOM_MAIN_CHARS, []),
+      customSubChars: safeLoadJSON(STORAGE_KEYS.CUSTOM_SUB_CHARS, []),
+      favorites: safeLoadJSON(STORAGE_KEYS.FAVORITES, []),
+      quizHistory: safeLoadJSON(STORAGE_KEYS.QUIZ_HISTORY, []),
+      archetypeOverrides: safeLoadJSON(STORAGE_KEYS.ARCHETYPE_OVERRIDES, {})
+    };
+
+    function getAllDramas() {
+      return [...state.customDramas, ...INITIAL_DRAMAS];
+    }
+
+    function getAllMainCharacters() {
+      const base = buildMainCharacters();
+      const merged = [...state.customMainChars, ...base];
+      return merged.map((c, idx) => {
+        const override = state.archetypeOverrides[c.id];
+        const arch =
+          override && GENRE_TYPES.includes(override)
+            ? override
+            : GENRE_TYPES.includes(c.archetype)
+            ? c.archetype
+            : inferNaturalArchetype(c.name, c.description, c.cast, idx);
+        return { ...c, archetype: arch };
+      });
+    }
+
+    function getAllSubCharacters() {
+      return [...state.customSubChars, ...INITIAL_SUB_CHARACTERS];
+    }
+
+    /* =========================================================================
+     * 3. ユーティリティ（エスケープ・トースト・推し登録・履歴保存）
+     * ========================================================================= */
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2400);
+    }
+
+    function isFavorite(type, id) {
+      return state.favorites.some((item) => item.type === type && item.id === id);
+    }
+
+    function toggleFavorite(type, id, titleLabel = '') {
+      const idx = state.favorites.findIndex((item) => item.type === type && item.id === id);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        safeSaveJSON(STORAGE_KEYS.FAVORITES, state.favorites);
+        showToast(`★推しリストから解除しました${titleLabel ? `：${titleLabel}` : ''}`);
+      } else {
+        state.favorites.unshift({
+          type,
+          id,
+          label: titleLabel,
+          savedAt: new Date().toISOString()
+        });
+        safeSaveJSON(STORAGE_KEYS.FAVORITES, state.favorites);
+        showToast(`★推しリストに追加しました${titleLabel ? `：${titleLabel}` : ''}`);
+      }
+      renderCurrentSection();
+      updateFooterStats();
+    }
+
+    function updateHistoryBadges() {
+      const count = state.quizHistory.length;
+      const m = document.getElementById('history-count-mobile');
+      const d = document.getElementById('history-count-desktop');
+      if (m) m.textContent = String(count);
+      if (d) d.textContent = String(count);
+    }
+
+    function saveQuizResultToHistory(entry) {
+      const record = {
+        id: `hist-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: new Date().toLocaleString('ja-JP', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        ...entry
+      };
+      state.quizHistory.unshift(record);
+      if (state.quizHistory.length > 50) {
+        state.quizHistory = state.quizHistory.slice(0, 50);
+      }
+      safeSaveJSON(STORAGE_KEYS.QUIZ_HISTORY, state.quizHistory);
+      updateHistoryBadges();
+      showToast('診断結果を保存履歴に追加しました');
+    }
+
+    function copyTextToClipboard(text, successMsg = 'クリップボードにコピーしました') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function shareResultText(text) {
+      if (navigator.share) {
+        navigator
+          .share({
+            title: '推しBLドラマ＆キャラ図鑑 診断結果',
+            text
+          })
+          .catch(() => copyTextToClipboard(text, '共有用テキストをコピーしました'));
+      } else {
+        copyTextToClipboard(text, '共有用テキストをコピーしました');
+      }
+    }
+
+    /* =========================================================================
+     * 4. タブ切り替え・検索・リセット・作品ジャンプ
+     * ========================================================================= */
+    const TAB_SECTIONS = {
+      dramas: 'section-dramas',
+      'main-chars': 'section-main-chars',
+      'sub-chars': 'section-sub-chars',
+      'char-quiz': 'section-char-quiz',
+      'drama-quiz': 'section-drama-quiz',
+      'add-drama': 'section-add-drama',
+      favorites: 'section-favorites'
+    };
+
+    function switchTab(tabKey) {
+      if (!TAB_SECTIONS[tabKey]) tabKey = 'dramas';
+      state.activeTab = tabKey;
+
+      Object.entries(TAB_SECTIONS).forEach(([key, secId]) => {
+        const sec = document.getElementById(secId);
+        if (sec) sec.classList.toggle('hidden', key !== tabKey);
+
+        const tabBtn = document.getElementById(`tab-${key}`);
+        if (tabBtn) {
+          tabBtn.className =
+            key === tabKey
+              ? 'tab-btn tab-active px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition'
+              : 'tab-btn tab-inactive px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition';
+        }
+      });
+
+      renderCurrentSection();
+      updateFooterStats();
+    }
+
+    function renderCurrentSection() {
+      switch (state.activeTab) {
+        case 'dramas':
+          renderDramas();
+          break;
+        case 'main-chars':
+          renderMainCharacters();
+          break;
+        case 'sub-chars':
+          renderSubCharacters();
+          break;
+        case 'char-quiz':
+          renderCharacterQuiz();
+          break;
+        case 'drama-quiz':
+          renderDramaQuiz();
+          break;
+        case 'favorites':
+          renderFavorites();
+          break;
+        default:
+          break;
+      }
+    }
+
+    function clearGlobalSearch() {
+      const input = document.getElementById('global-search-input');
+      if (input) input.value = '';
+      state.globalSearch = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderCurrentSection();
+    }
+
+    function resetAllFilters() {
+      state.globalSearch = '';
+      state.selectedDramaTag = '';
+      state.selectedMainGenre = '';
+      state.favoriteFilter = 'all';
+
+      const gInput = document.getElementById('global-search-input');
+      if (gInput) gInput.value = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+
+      const dCast = document.getElementById('drama-cast-search');
+      if (dCast) dCast.value = '';
+      const dGroup = document.getElementById('drama-group-search');
+      if (dGroup) dGroup.value = '';
+      const dPeriod = document.getElementById('drama-period-filter');
+      if (dPeriod) dPeriod.value = '';
+
+      const mCast = document.getElementById('main-cast-search');
+      if (mCast) mCast.value = '';
+      const mGroup = document.getElementById('main-group-search');
+      if (mGroup) mGroup.value = '';
+      const mDrama = document.getElementById('main-char-drama-filter');
+      if (mDrama) mDrama.value = '';
+
+      const sCast = document.getElementById('sub-cast-search');
+      if (sCast) sCast.value = '';
+      const sDrama = document.getElementById('sub-char-drama-filter');
+      if (sDrama) sDrama.value = '';
+      const sGroup = document.getElementById('sub-char-group-filter');
+      if (sGroup) sGroup.value = '';
+
+      renderCurrentSection();
+      showToast('検索・絞り込み条件をリセットしました');
+    }
+
+    function jumpToDrama(dramaTitle) {
+      const targetDrama = getAllDramas().find((d) => d.title === dramaTitle);
+      switchTab('dramas');
+
+      setTimeout(() => {
+        if (targetDrama) {
+          const cardEl = document.getElementById(`drama-card-${targetDrama.id}`);
+          if (cardEl) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            cardEl.classList.remove('drama-jump-highlight');
+            void cardEl.offsetWidth;
+            cardEl.classList.add('drama-jump-highlight');
+            setTimeout(() => cardEl.classList.remove('drama-jump-highlight'), 2800);
+          }
+        }
+        showToast(`作品図鑑へ移動しました：${dramaTitle}`);
+      }, 60);
+    }
+
+    /* =========================================================================
+     * 5. グループセレクト同期＆BL作品図鑑描画
+     * ========================================================================= */
+    function getAllGroups() {
+      const set = new Set();
+      getAllDramas().forEach((d) => {
+        (d.castList || []).forEach((c) => {
+          if (c.group && c.group.trim()) set.add(c.group.trim());
+        });
+      });
+      getAllMainCharacters().forEach((c) => {
+        if (c.group && c.group.trim()) set.add(c.group.trim());
+      });
+      getAllSubCharacters().forEach((c) => {
+        if (c.group && c.group.trim()) set.add(c.group.trim());
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'ja'));
+    }
+
+    function populateGroupSelects() {
+      const groups = getAllGroups();
+      const dSel = document.getElementById('drama-group-search');
+      const mSel = document.getElementById('main-group-search');
+      const sSel = document.getElementById('sub-char-group-filter');
+
+      [dSel, mSel, sSel].forEach((sel) => {
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML =
+          '<option value="">すべてのグループ</option>' +
+          groups.map((g) => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
+        if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
+          sel.value = prev;
+        }
+      });
+    }
+
+    function onDramaGroupSelectChange(val) {
+      const mSel = document.getElementById('main-group-search');
+      if (mSel && mSel.value !== val) mSel.value = val;
+      renderDramas();
+    }
+
+    function onMainGroupSelectChange(val) {
+      const dSel = document.getElementById('drama-group-search');
+      if (dSel && dSel.value !== val) dSel.value = val;
+      renderMainCharacters();
+    }
+
+    const DRAMA_FILTER_TAGS = [
+      '学園・青春',
+      '大人・オフィス',
+      '同居・ルームシェア',
+      '甘々・胸キュン',
+      '切なさ・エモ',
+      'コメディ・笑える',
+      'グループ・仲間',
+      '深夜枠'
+    ];
+
+    function renderDramaTagChips() {
+      const container = document.getElementById('drama-tag-chips');
+      if (!container) return;
+      const allBtn = `<button type="button" onclick="selectDramaTag('')" class="filter-chip ${
+        state.selectedDramaTag === '' ? 'active' : ''
+      } px-3 py-1 rounded-full text-xs">すべて</button>`;
+      const chips = DRAMA_FILTER_TAGS.map(
+        (tag) =>
+          `<button type="button" onclick="selectDramaTag('${escapeHTML(tag)}')" class="filter-chip ${
+            state.selectedDramaTag === tag ? 'active' : ''
+          } px-3 py-1 rounded-full text-xs">${escapeHTML(tag)}</button>`
+      ).join('');
+      container.innerHTML = allBtn + chips;
+    }
+
+    function selectDramaTag(tag) {
+      state.selectedDramaTag = state.selectedDramaTag === tag ? '' : tag;
+      renderDramas();
+    }
+
+    function renderDramas() {
+      populateGroupSelects();
+      renderDramaTagChips();
+
+      const allDramas = getAllDramas();
+      const globalQ = state.globalSearch.trim().toLowerCase();
+      const castQ = (document.getElementById('drama-cast-search')?.value || '').trim().toLowerCase();
+      const groupQ = (document.getElementById('drama-group-search')?.value || '').trim();
+      const periodQ = (document.getElementById('drama-period-filter')?.value || '').trim();
+
+      const filtered = allDramas.filter((drama) => {
+        if (periodQ) {
+          const periodMatch =
+            drama.period === periodQ ||
+            (periodQ === '深夜枠' && (drama.tags || []).includes('深夜枠'));
+          if (!periodMatch) return false;
+        }
+
+        if (state.selectedDramaTag && !(drama.tags || []).includes(state.selectedDramaTag)) {
+          return false;
+        }
+
+        if (groupQ) {
+          const hasGroup = (drama.castList || []).some((c) => c.group === groupQ);
+          if (!hasGroup) return false;
+        }
+
+        if (castQ) {
+          const hasCast = (drama.castList || []).some((c) =>
+            (c.name || '').toLowerCase().includes(castQ)
+          );
+          if (!hasCast) return false;
+        }
+
+        if (globalQ) {
+          const castText = (drama.castList || [])
+            .map((c) => `${c.name} ${c.group}`)
+            .join(' ')
+            .toLowerCase();
+          const tagText = (drama.tags || []).join(' ').toLowerCase();
+          const hay = `${drama.title} ${drama.period} ${drama.broadcast} ${drama.synopsis} ${castText} ${tagText}`.toLowerCase();
+          if (!hay.includes(globalQ)) return false;
+        }
+
+        return true;
+      });
+
+      const countLabel = document.getElementById('dramas-count-label');
+      if (countLabel) {
+        countLabel.textContent = `表示中：${filtered.length}作品 / 全${allDramas.length}作品`;
+      }
+
+      const grid = document.getElementById('dramas-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">
+            <p class="text-base font-bold text-purple-900">条件に一致するBL作品が見つかりませんでした</p>
+            <p class="text-xs text-purple-600">検索ワードやタグを変更するか、条件リセットをお試しください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((drama) => {
+          const fav = isFavorite('drama', drama.id);
+          const castBadges = (drama.castList || [])
+            .map((c) => {
+              const gText = c.group ? `（${escapeHTML(c.group)}）` : '';
+              return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-900 border border-purple-200/80">${escapeHTML(
+                c.name
+              )}${gText}</span>`;
+            })
+            .join('');
+
+          const tagBadges = (drama.tags || [])
+            .map(
+              (t) =>
+                `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-pink-50 text-pink-700 border border-pink-200/70">#${escapeHTML(
+                  t
+                )}</span>`
+            )
+            .join('');
+
+          return `
+            <article id="drama-card-${escapeHTML(drama.id)}" class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gradient-to-r from-pink-100 to-purple-100 text-purple-900">
+                      ${escapeHTML(drama.period || '作品')}
+                    </span>
+                    ${
+                      drama.broadcast
+                        ? `<span class="text-[11px] text-purple-500 font-medium">${escapeHTML(drama.broadcast)}</span>`
+                        : ''
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    onclick="toggleFavorite('drama', '${escapeHTML(drama.id)}', '${escapeHTML(drama.title)}')"
+                    aria-label="推し登録"
+                    class="px-2.5 py-1 rounded-xl text-xs font-bold border transition ${
+                      fav
+                        ? 'bg-amber-100 text-amber-800 border-amber-300'
+                        : 'bg-white text-purple-600 border-pink-200 hover:bg-pink-50'
+                    }"
+                  >
+                    ${fav ? '★ 推し中' : '☆ 推し'}
+                  </button>
+                </div>
+
+                <h3 class="text-base sm:text-lg font-extrabold text-purple-950 leading-snug">
+                  ${escapeHTML(drama.title)}
+                </h3>
+
+                <p class="text-xs sm:text-sm text-purple-900/85 leading-relaxed">
+                  ${escapeHTML(drama.synopsis)}
+                </p>
+
+                ${
+                  castBadges
+                    ? `<div class="space-y-1">
+                        <div class="text-[11px] font-bold text-purple-500">出演キャスト</div>
+                        <div class="flex flex-wrap gap-1.5">${castBadges}</div>
+                      </div>`
+                    : ''
+                }
+              </div>
+
+              <div class="pt-3 border-t border-pink-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1">${tagBadges}</div>
+                <button
+                  type="button"
+                  onclick="filterCharactersByDrama('${escapeHTML(drama.title)}')"
+                  class="text-xs font-bold text-pink-600 hover:text-purple-700 underline underline-offset-2"
+                >
+                  キャラを見る →
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function filterCharactersByDrama(dramaTitle) {
+      switchTab('main-chars');
+      setTimeout(() => {
+        const sel = document.getElementById('main-char-drama-filter');
+        if (sel) {
+          sel.value = dramaTitle;
+          renderMainCharacters();
+        }
+      }, 40);
+    }
+
+    /* =========================================================================
+     * 6. メインキャラ図鑑（系統変更＆自動再診断）
+     * ========================================================================= */
+    function renderMainGenreChips() {
+      const container = document.getElementById('main-genre-chips');
+      if (!container) return;
+      const allBtn = `<button type="button" onclick="selectMainGenre('')" class="filter-chip ${
+        state.selectedMainGenre === '' ? 'active' : ''
+      } px-3 py-1 rounded-full text-xs">すべての系統</button>`;
+      const chips = GENRE_TYPES.map(
+        (g) =>
+          `<button type="button" onclick="selectMainGenre('${escapeHTML(g)}')" class="filter-chip ${
+            state.selectedMainGenre === g ? 'active' : ''
+          } px-3 py-1 rounded-full text-xs">${escapeHTML(g)}</button>`
+      ).join('');
+      container.innerHTML = allBtn + chips;
+    }
+
+    function selectMainGenre(genre) {
+      state.selectedMainGenre = state.selectedMainGenre === genre ? '' : genre;
+      renderMainCharacters();
+    }
+
+    function populateMainDramaFilter() {
+      const sel = document.getElementById('main-char-drama-filter');
+      if (!sel) return;
+      const prev = sel.value;
+      const dramas = getAllDramas().map((d) => d.title);
+      sel.innerHTML =
+        '<option value="">すべての作品</option>' +
+        dramas.map((t) => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+      if (prev && Array.from(sel.options).some((o) => o.value === prev)) {
+        sel.value = prev;
+      }
+    }
+
+    function handleCharacterArchetypeChange(charId, newArchetype) {
+      if (!GENRE_TYPES.includes(newArchetype)) return;
+      state.archetypeOverrides[charId] = newArchetype;
+      safeSaveJSON(STORAGE_KEYS.ARCHETYPE_OVERRIDES, state.archetypeOverrides);
+
+      // 既に診断結果が表示されている場合は最新状態に合わせて再診断
+      if (state.charQuizMode === 'main' && state.charQuizAnswers && Object.keys(state.charQuizAnswers).length > 0) {
+        const allAnswered = MAIN_CHAR_QUESTIONS.every((_, idx) =>
+          Object.prototype.hasOwnProperty.call(state.charQuizAnswers, idx)
+        );
+        if (allAnswered) {
+          computeMainCharacterQuizResult(false);
+        }
+      }
+
+      renderMainCharacters();
+      showToast(`系統を「${newArchetype}」に変更しました`);
+    }
+
+    function renderMainCharacters() {
+      populateGroupSelects();
+      populateMainDramaFilter();
+      renderMainGenreChips();
+
+      const allChars = getAllMainCharacters();
+      const globalQ = state.globalSearch.trim().toLowerCase();
+      const castQ = (document.getElementById('main-cast-search')?.value || '').trim().toLowerCase();
+      const groupQ = (document.getElementById('main-group-search')?.value || '').trim();
+      const dramaQ = (document.getElementById('main-char-drama-filter')?.value || '').trim();
+
+      const filtered = allChars.filter((c) => {
+        if (state.selectedMainGenre && c.archetype !== state.selectedMainGenre) return false;
+        if (groupQ && c.group !== groupQ) return false;
+        if (dramaQ && c.drama !== dramaQ) return false;
+        if (castQ && !(c.cast || '').toLowerCase().includes(castQ)) return false;
+        if (globalQ) {
+          const hay = `${c.name} ${c.archetype} ${c.cast} ${c.group} ${c.drama} ${c.description}`.toLowerCase();
+          if (!hay.includes(globalQ)) return false;
+        }
+        return true;
+      });
+
+      const label = document.getElementById('main-chars-count-label');
+      if (label) {
+        label.textContent = `表示中：${filtered.length}キャラ / 全${allChars.length}キャラ`;
+      }
+
+      const grid = document.getElementById('main-chars-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">
+            <p class="text-base font-bold text-purple-900">条件に一致するメインキャラが見つかりませんでした</p>
+            <p class="text-xs text-purple-600">系統や検索条件を変更してみてください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((c) => {
+          const fav = isFavorite('main', c.id);
+          const genreOptions = GENRE_TYPES.map(
+            (g) =>
+              `<option value="${escapeHTML(g)}" ${c.archetype === g ? 'selected' : ''}>${escapeHTML(g)}</option>`
+          ).join('');
+
+          return `
+            <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-pink-100 text-pink-800">
+                    ${escapeHTML(c.archetype)}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="toggleFavorite('main', '${escapeHTML(c.id)}', '${escapeHTML(c.name)}')"
+                    class="px-2.5 py-1 rounded-xl text-xs font-bold border transition ${
+                      fav
+                        ? 'bg-amber-100 text-amber-800 border-amber-300'
+                        : 'bg-white text-purple-600 border-pink-200 hover:bg-pink-50'
+                    }"
+                  >
+                    ${fav ? '★ 推し中' : '☆ 推し'}
+                  </button>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-extrabold text-purple-950">${escapeHTML(c.name)}</h3>
+                  <p class="text-xs font-semibold text-purple-700 mt-0.5">
+                    演：${escapeHTML(c.cast || '未設定')}${c.group ? `（${escapeHTML(c.group)}）` : ''}
+                  </p>
+                </div>
+
+                <p class="text-xs sm:text-sm text-purple-900/85 leading-relaxed">
+                  ${escapeHTML(c.description)}
+                </p>
+
+                <div class="pt-1">
+                  <label class="block text-[11px] font-bold text-purple-600 mb-1">系統を変更（自動再診断反映）</label>
+                  <select
+                    onchange="handleCharacterArchetypeChange('${escapeHTML(c.id)}', this.value)"
+                    aria-label="${escapeHTML(c.name)}の系統を変更"
+                    class="w-full px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-xs font-semibold text-purple-900 focus:outline-none focus:border-pink-400"
+                  >
+                    ${genreOptions}
+                  </select>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-pink-100 flex items-center justify-between gap-2">
+                <span class="text-xs text-purple-700 font-medium truncate">作品：${escapeHTML(c.drama)}</span>
+                <button
+                  type="button"
+                  onclick="jumpToDrama('${escapeHTML(c.drama)}')"
+                  class="text-xs font-bold text-pink-600 hover:text-purple-700 whitespace-nowrap underline underline-offset-2"
+                >
+                  作品へ →
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================================
+     * 7. サブキャラ図鑑
+     * ========================================================================= */
+    function populateSubFilters() {
+      const dSel = document.getElementById('sub-char-drama-filter');
+      const gSel = document.getElementById('sub-char-group-filter');
+      const subs = getAllSubCharacters();
+
+      if (dSel) {
+        const prev = dSel.value;
+        const dramas = Array.from(new Set(subs.map((s) => s.drama).filter(Boolean))).sort((a, b) =>
+          a.localeCompare(b, 'ja')
+        );
+        dSel.innerHTML =
+          '<option value="">すべての作品</option>' +
+          dramas.map((t) => `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`).join('');
+        if (prev && Array.from(dSel.options).some((o) => o.value === prev)) dSel.value = prev;
+      }
+
+      if (gSel) {
+        const prev = gSel.value;
+        const groups = Array.from(new Set(subs.map((s) => s.group).filter(Boolean))).sort((a, b) =>
+          a.localeCompare(b, 'ja')
+        );
+        gSel.innerHTML =
+          '<option value="">すべてのグループ</option>' +
+          groups.map((g) => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
+        if (prev && Array.from(gSel.options).some((o) => o.value === prev)) gSel.value = prev;
+      }
+    }
+
+    function renderSubCharacters() {
+      populateSubFilters();
+      const allSubs = getAllSubCharacters();
+      const globalQ = state.globalSearch.trim().toLowerCase();
+      const castQ = (document.getElementById('sub-cast-search')?.value || '').trim().toLowerCase();
+      const dramaQ = (document.getElementById('sub-char-drama-filter')?.value || '').trim();
+      const groupQ = (document.getElementById('sub-char-group-filter')?.value || '').trim();
+
+      const filtered = allSubs.filter((s) => {
+        if (dramaQ && s.drama !== dramaQ) return false;
+        if (groupQ && s.group !== groupQ) return false;
+        if (castQ && !(s.cast || '').toLowerCase().includes(castQ)) return false;
+        if (globalQ) {
+          const hay = `${s.name} ${s.cast} ${s.group} ${s.drama} ${s.category} ${s.description}`.toLowerCase();
+          if (!hay.includes(globalQ)) return false;
+        }
+        return true;
+      });
+
+      const label = document.getElementById('sub-chars-count-label');
+      if (label) {
+        label.textContent = `表示中：${filtered.length}キャラ / 全${allSubs.length}キャラ`;
+      }
+
+      const grid = document.getElementById('sub-chars-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">
+            <p class="text-base font-bold text-purple-900">条件に一致するサブキャラが見つかりませんでした</p>
+            <p class="text-xs text-purple-600">作品やグループ、検索ワードを変更してみてください。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((s) => {
+          const fav = isFavorite('sub', s.id);
+          return `
+            <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4 transition hover:-translate-y-0.5">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-900">
+                    ${escapeHTML(s.category || 'サブキャラ')}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="toggleFavorite('sub', '${escapeHTML(s.id)}', '${escapeHTML(s.name)}')"
+                    class="px-2.5 py-1 rounded-xl text-xs font-bold border transition ${
+                      fav
+                        ? 'bg-amber-100 text-amber-800 border-amber-300'
+                        : 'bg-white text-purple-600 border-pink-200 hover:bg-pink-50'
+                    }"
+                  >
+                    ${fav ? '★ 推し中' : '☆ 推し'}
+                  </button>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-extrabold text-purple-950">${escapeHTML(s.name)}</h3>
+                  <p class="text-xs font-semibold text-purple-700 mt-0.5">
+                    演：${escapeHTML(s.cast || '未設定')}${s.group ? `（${escapeHTML(s.group)}）` : ''}
+                  </p>
+                </div>
+
+                <p class="text-xs sm:text-sm text-purple-900/85 leading-relaxed">
+                  ${escapeHTML(s.description)}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-pink-100 flex items-center justify-between gap-2">
+                <span class="text-xs text-purple-700 font-medium truncate">作品：${escapeHTML(s.drama)}</span>
+                <button
+                  type="button"
+                  onclick="jumpToDrama('${escapeHTML(s.drama)}')"
+                  class="text-xs font-bold text-pink-600 hover:text-purple-700 whitespace-nowrap underline underline-offset-2"
+                >
+                  作品へ →
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================================
+     * 8. 8問診断（推しキャラ診断：メイン／サブ切替＆推し作品診断）
+     * ========================================================================= */
+    function setCharacterQuizMode(mode) {
+      state.charQuizMode = mode === 'sub' ? 'sub' : 'main';
+      state.charQuizAnswers = {};
+      state.charQuizResult = null;
+
+      const mainBtn = document.getElementById('mode-btn-main');
+      const subBtn = document.getElementById('mode-btn-sub');
+      const subText = document.getElementById('char-quiz-subtitle');
+
+      if (mainBtn && subBtn) {
+        if (state.charQuizMode === 'main') {
+          mainBtn.className =
+            'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-2xs';
+          subBtn.className =
+            'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-purple-800 hover:bg-white/75';
+        } else {
+          subBtn.className =
+            'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-2xs';
+          mainBtn.className =
+            'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-purple-800 hover:bg-white/75';
+        }
+      }
+
+      if (subText) {
+        subText.textContent =
+          state.charQuizMode === 'main'
+            ? 'メインキャラ診断（全8問）：あなたの好みに合う系統とメインキャラクターを診断します。'
+            : 'サブキャラ診断（全8問）：ムードメーカーや親友・ライバル・先輩など、ぴったりのサブキャラを診断します。';
+      }
+
+      renderCharacterQuiz();
+    }
+
+    function selectCharQuizOption(qIdx, optIdx) {
+      state.charQuizAnswers[qIdx] = optIdx;
+      renderCharacterQuiz();
+    }
+
+    function resetCharacterQuiz() {
+      state.charQuizAnswers = {};
+      state.charQuizResult = null;
+      renderCharacterQuiz();
+    }
+
+    function computeMainCharacterQuizResult(shouldSaveHistory = true) {
+      const keyScores = {};
+      MAIN_CHAR_QUESTIONS.forEach((q, qIdx) => {
+        const chosenIdx = state.charQuizAnswers[qIdx];
+        if (typeof chosenIdx === 'number' && q.options[chosenIdx]) {
+          (q.options[chosenIdx].keys || []).forEach((k) => {
+            keyScores[k] = (keyScores[k] || 0) + 1;
+          });
+        }
+      });
+
+      const archetypeKeyMap = {
+        一途ストレート系: ['straight', 'passionate'],
+        ツンデレ照れ屋系: ['tsundere', 'playful'],
+        お兄さん包容力系: ['older', 'mature'],
+        不器用繊細系: ['delicate', 'deep'],
+        陽キャムード系: ['bright', 'playful'],
+        クール無口系: ['cool', 'deep'],
+        甘え上手可愛げ系: ['playful', 'delicate'],
+        大人余裕系: ['mature', 'older']
+      };
+
+      const rankedArchetypes = GENRE_TYPES.map((arch) => {
+        const keys = archetypeKeyMap[arch] || [];
+        const score = keys.reduce((acc, k) => acc + (keyScores[k] || 0), 0);
+        return { archetype: arch, score };
+      }).sort((a, b) => b.score - a.score);
+
+      const topArchetype = rankedArchetypes[0]?.archetype || '一途ストレート系';
+      const allMains = getAllMainCharacters();
+      const matchedChars = allMains.filter((c) => c.archetype === topArchetype);
+      const primaryChar = matchedChars[0] || allMains[0];
+
+      const shareText = `【推しキャラ診断（メイン8問）】あなたにぴったりの系統は「${topArchetype}」✨ おすすめキャラ：${primaryChar?.name || ''}（${primaryChar?.drama || ''}） #推しBL図鑑`;
+
+      state.charQuizResult = {
+        mode: 'main',
+        topArchetype,
+        rankedArchetypes: rankedArchetypes.slice(0, 3),
+        primaryChar,
+        candidates: matchedChars.slice(0, 6),
+        shareText
+      };
+
+      if (shouldSaveHistory) {
+        saveQuizResultToHistory({
+          kind: '推しキャラ診断（メイン8問）',
+          headline: `${topArchetype}｜${primaryChar?.name || ''}`,
+          detail: primaryChar?.drama || '',
+          shareText
+        });
+      }
+
+      renderCharacterQuiz();
+    }
+
+    function computeSubCharacterQuizResult(shouldSaveHistory = true) {
+      const keyScores = {};
+      SUB_CHAR_QUESTIONS.forEach((q, qIdx) => {
+        const chosenIdx = state.charQuizAnswers[qIdx];
+        if (typeof chosenIdx === 'number' && q.options[chosenIdx]) {
+          (q.options[chosenIdx].keys || []).forEach((k) => {
+            keyScores[k] = (keyScores[k] || 0) + 1;
+          });
+        }
+      });
+
+      const allSubs = getAllSubCharacters();
+      const scoredSubs = allSubs.map((s) => {
+        const text = `${s.category || ''} ${s.description || ''}`;
+        let score = 0;
+
+        if ((keyScores.mood || 0) + (keyScores.bright || 0) > 0) {
+          if (text.includes('ムード') || text.includes('明る') || text.includes('陽キャ') || text.includes('盛り上げ')) {
+            score += (keyScores.mood || 0) + (keyScores.bright || 0);
+          }
+        }
+        if ((keyScores.friend || 0) + (keyScores.watcher || 0) > 0) {
+          if (text.includes('親友') || text.includes('友人') || text.includes('見守') || text.includes('理解者')) {
+            score += (keyScores.friend || 0) + (keyScores.watcher || 0);
+          }
+        }
+        if ((keyScores.keyperson || 0) + (keyScores.rival || 0) > 0) {
+          if (text.includes('キーパーソン') || text.includes('ライバル') || text.includes('重要') || text.includes('ツッコミ')) {
+            score += (keyScores.keyperson || 0) + (keyScores.rival || 0);
+          }
+        }
+        if ((keyScores.senior || 0) + (keyScores.assist || 0) > 0) {
+          if (text.includes('先輩') || text.includes('兄') || text.includes('気配り') || text.includes('支え') || text.includes('同僚')) {
+            score += (keyScores.senior || 0) + (keyScores.assist || 0);
+          }
+        }
+
+        return { char: s, score };
+      });
+
+      scoredSubs.sort((a, b) => b.score - a.score);
+      const topPick = scoredSubs[0]?.char || allSubs[0];
+      const candidates = scoredSubs.slice(0, 6).map((x) => x.char);
+      const shareText = `【推しキャラ診断（サブ8問）】あなたにおすすめのサブキャラは「${topPick?.name || ''}」✨ 作品：${topPick?.drama || ''} #推しBL図鑑`;
+
+      state.charQuizResult = {
+        mode: 'sub',
+        primaryChar: topPick,
+        candidates,
+        shareText
+      };
+
+      if (shouldSaveHistory) {
+        saveQuizResultToHistory({
+          kind: '推しキャラ診断（サブ8問）',
+          headline: `${topPick?.name || ''}（${topPick?.cast || ''}）`,
+          detail: topPick?.drama || '',
+          shareText
+        });
+      }
+
+      renderCharacterQuiz();
+    }
+
+    function submitCharacterQuiz() {
+      const questions = state.charQuizMode === 'sub' ? SUB_CHAR_QUESTIONS : MAIN_CHAR_QUESTIONS;
+      const unanswered = questions.findIndex(
+        (_, idx) => !Object.prototype.hasOwnProperty.call(state.charQuizAnswers, idx)
+      );
+      if (unanswered >= 0) {
+        showToast(`第${unanswered + 1}問を選択してください（全8問）`);
+        return;
+      }
+      if (state.charQuizMode === 'sub') {
+        computeSubCharacterQuizResult(true);
+      } else {
+        computeMainCharacterQuizResult(true);
+      }
+    }
+
+    function renderCharacterQuiz() {
+      const container = document.getElementById('char-quiz-container');
+      if (!container) return;
+
+      const isSub = state.charQuizMode === 'sub';
+      const questions = isSub ? SUB_CHAR_QUESTIONS : MAIN_CHAR_QUESTIONS;
+      const answeredCount = questions.filter((_, idx) =>
+        Object.prototype.hasOwnProperty.call(state.charQuizAnswers, idx)
+      ).length;
+
+      let resultHTML = '';
+      if (state.charQuizResult && state.charQuizResult.mode === state.charQuizMode) {
+        const res = state.charQuizResult;
+        const pChar = res.primaryChar;
+        const fav = pChar ? isFavorite(isSub ? 'sub' : 'main', pChar.id) : false;
+
+        const candidateCards = (res.candidates || [])
+          .map(
+            (item) => `
+              <div class="p-3.5 rounded-2xl bg-white border border-pink-100 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-purple-600">${escapeHTML(
+                    isSub ? item.category || 'サブキャラ' : item.archetype || 'メインキャラ'
+                  )}</div>
+                  <div class="text-sm font-extrabold text-purple-950 mt-0.5">${escapeHTML(item.name)}</div>
+                  <div class="text-[11px] text-purple-700">${escapeHTML(item.cast || '')} / ${escapeHTML(
+              item.drama || ''
+            )}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="jumpToDrama('${escapeHTML(item.drama)}')"
+                  class="text-[11px] font-bold text-pink-600 hover:underline self-start"
+                >
+                  作品を見る →
+                </button>
+              </div>
+            `
+          )
+          .join('');
+
+        resultHTML = `
+          <div class="mb-7 p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-pink-50 via-purple-50 to-amber-50/70 border-2 border-pink-300 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-pink-500 to-violet-500 text-white">
+                診断結果（${isSub ? 'サブキャラ8問' : 'メインキャラ8問'}）
+              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="copyTextToClipboard(state.charQuizResult.shareText)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-purple-900 border border-purple-200 hover:bg-purple-50 transition"
+                >
+                  結果をコピー
+                </button>
+                <button
+                  type="button"
+                  onclick="shareResultText(state.charQuizResult.shareText)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-600 text-white hover:bg-pink-700 transition"
+                >
+                  共有する
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              ${
+                !isSub
+                  ? `<div class="text-xs font-bold text-pink-700">おすすめ系統：${escapeHTML(res.topArchetype)}</div>`
+                  : ''
+              }
+              <h3 class="text-xl sm:text-2xl font-extrabold text-purple-950">
+                ${escapeHTML(pChar?.name || '')}
+              </h3>
+              <p class="text-xs sm:text-sm font-semibold text-purple-700">
+                演：${escapeHTML(pChar?.cast || '未設定')}${
+          pChar?.group ? `（${escapeHTML(pChar.group)}）` : ''
+        } ／ 作品：${escapeHTML(pChar?.drama || '')}
+              </p>
+              <p class="text-xs sm:text-sm text-purple-900/90 leading-relaxed pt-1">
+                ${escapeHTML(pChar?.description || '')}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              ${
+                pChar
+                  ? `<button
+                      type="button"
+                      onclick="toggleFavorite('${isSub ? 'sub' : 'main'}', '${escapeHTML(
+                      pChar.id
+                    )}', '${escapeHTML(pChar.name)}')"
+                      class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                        fav
+                          ? 'bg-amber-200 text-amber-900 border-amber-400'
+                          : 'bg-white text-purple-800 border-pink-200 hover:bg-pink-50'
+                      }"
+                    >
+                      ${fav ? '★ 推しリスト登録済み' : '☆ 推しリストに追加'}
+                    </button>`
+                  : ''
+              }
+              ${
+                pChar?.drama
+                  ? `<button
+                      type="button"
+                      onclick="jumpToDrama('${escapeHTML(pChar.drama)}')"
+                      class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-pink-700 border border-pink-200 hover:bg-pink-50 transition"
+                    >
+                      登場作品を見る →
+                    </button>`
+                  : ''
+              }
+            </div>
+
+            ${
+              candidateCards
+                ? `<div class="pt-3 border-t border-pink-200/70 space-y-2">
+                    <div class="text-xs font-bold text-purple-800">こちらもおすすめ（候補キャラ）</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${candidateCards}</div>
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+      }
+
+      const questionsHTML = questions
+        .map((item, qIdx) => {
+          const selectedOpt = state.charQuizAnswers[qIdx];
+          const optsHTML = item.options
+            .map((opt, optIdx) => {
+              const active = selectedOpt === optIdx;
+              return `
+                <button
+                  type="button"
+                  onclick="selectCharQuizOption(${qIdx}, ${optIdx})"
+                  class="text-left p-3.5 rounded-2xl border text-xs sm:text-sm transition ${
+                    active
+                      ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white border-transparent font-bold shadow-2xs'
+                      : 'bg-white text-purple-950 border-pink-200/90 hover:border-pink-400 hover:bg-pink-50/60'
+                  }"
+                >
+                  ${escapeHTML(opt.label)}
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl bg-white/80 border border-pink-100 space-y-3">
+              <div class="text-sm sm:text-base font-extrabold text-purple-950">${escapeHTML(item.q)}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHTML}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.innerHTML = `
+        ${resultHTML}
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-purple-800">
+          <span>回答状況：${answeredCount} / 8問</span>
+          <button
+            type="button"
+            onclick="resetCharacterQuiz()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-purple-200 text-purple-800 hover:bg-purple-50 transition"
+          >
+            回答をリセット
+          </button>
+        </div>
+        <div class="space-y-4">${questionsHTML}</div>
+        <div class="mt-6 flex justify-end">
+          <button
+            type="button"
+            onclick="submitCharacterQuiz()"
+            class="px-6 py-3 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 shadow-md transition"
+          >
+            8問の回答で推しキャラを診断する
+          </button>
+        </div>
+      `;
+    }
+
+    function selectDramaQuizOption(qIdx, optIdx) {
+      state.dramaQuizAnswers[qIdx] = optIdx;
+      renderDramaQuiz();
+    }
+
+    function resetDramaQuiz() {
+      state.dramaQuizAnswers = {};
+      state.dramaQuizResult = null;
+      renderDramaQuiz();
+    }
+
+    function submitDramaQuiz() {
+      const unanswered = DRAMA_QUESTIONS.findIndex(
+        (_, idx) => !Object.prototype.hasOwnProperty.call(state.dramaQuizAnswers, idx)
+      );
+      if (unanswered >= 0) {
+        showToast(`第${unanswered + 1}問を選択してください（全8問）`);
+        return;
+      }
+
+      const tagScores = {};
+      DRAMA_QUESTIONS.forEach((q, qIdx) => {
+        const optIdx = state.dramaQuizAnswers[qIdx];
+        const opt = q.options[optIdx];
+        (opt?.tags || []).forEach((t) => {
+          tagScores[t] = (tagScores[t] || 0) + 1;
+        });
+      });
+
+      const allDramas = getAllDramas();
+      const scored = allDramas
+        .map((drama) => {
+          let score = 0;
+          (drama.tags || []).forEach((t) => {
+            score += tagScores[t] || 0;
+          });
+          if (drama.period && tagScores[drama.period]) {
+            score += tagScores[drama.period];
+          }
+          return { drama, score };
+        })
+        .sort((a, b) => b.score - a.score);
+
+      const topDrama = scored[0]?.drama || allDramas[0];
+      const candidates = scored.slice(0, 5).map((x) => x.drama);
+      const shareText = `【推し作品診断（8問）】今のあなたにおすすめのBLドラマは「${topDrama?.title || ''}」✨ #推しBL図鑑`;
+
+      state.dramaQuizResult = {
+        topDrama,
+        candidates,
+        shareText
+      };
+
+      saveQuizResultToHistory({
+        kind: '推し作品診断（8問）',
+        headline: topDrama?.title || '',
+        detail: (topDrama?.tags || []).map((t) => `#${t}`).join(' '),
+        shareText
+      });
+
+      renderDramaQuiz();
+    }
+
+    function renderDramaQuiz() {
+      const container = document.getElementById('drama-quiz-container');
+      if (!container) return;
+
+      const answeredCount = DRAMA_QUESTIONS.filter((_, idx) =>
+        Object.prototype.hasOwnProperty.call(state.dramaQuizAnswers, idx)
+      ).length;
+
+      let resultHTML = '';
+      if (state.dramaQuizResult && state.dramaQuizResult.topDrama) {
+        const top = state.dramaQuizResult.topDrama;
+        const fav = isFavorite('drama', top.id);
+        const altCards = (state.dramaQuizResult.candidates || [])
+          .slice(1, 4)
+          .map(
+            (d) => `
+              <div class="p-3.5 rounded-2xl bg-white border border-pink-100 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="text-[11px] font-bold text-purple-600">${escapeHTML(d.period || '')}</div>
+                  <div class="text-sm font-extrabold text-purple-950 mt-0.5">${escapeHTML(d.title)}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="jumpToDrama('${escapeHTML(d.title)}')"
+                  class="text-xs font-bold text-pink-600 hover:underline self-start"
+                >
+                  作品図鑑で見る →
+                </button>
+              </div>
+            `
+          )
+          .join('');
+
+        resultHTML = `
+          <div class="mb-7 p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-purple-50 via-pink-50 to-amber-50/70 border-2 border-purple-300 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-pink-500 to-violet-500 text-white">
+                推し作品診断 結果
+              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="copyTextToClipboard(state.dramaQuizResult.shareText)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-purple-900 border border-purple-200 hover:bg-purple-50 transition"
+                >
+                  結果をコピー
+                </button>
+                <button
+                  type="button"
+                  onclick="shareResultText(state.dramaQuizResult.shareText)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-600 text-white hover:bg-pink-700 transition"
+                >
+                  共有する
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-bold text-purple-700">${escapeHTML(top.period || '')} ${
+          top.broadcast ? `／ ${escapeHTML(top.broadcast)}` : ''
+        }</div>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-purple-950">${escapeHTML(top.title)}</h3>
+              <p class="text-xs sm:text-sm text-purple-900/90 leading-relaxed">${escapeHTML(top.synopsis)}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onclick="toggleFavorite('drama', '${escapeHTML(top.id)}', '${escapeHTML(top.title)}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${
+                  fav
+                    ? 'bg-amber-200 text-amber-900 border-amber-400'
+                    : 'bg-white text-purple-800 border-pink-200 hover:bg-pink-50'
+                }"
+              >
+                ${fav ? '★ 推しリスト登録済み' : '☆ 推しリストに追加'}
+              </button>
+              <button
+                type="button"
+                onclick="jumpToDrama('${escapeHTML(top.title)}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-pink-700 border border-pink-200 hover:bg-pink-50 transition"
+              >
+                作品カードへジャンプ →
+              </button>
+            </div>
+
+            ${
+              altCards
+                ? `<div class="pt-3 border-t border-purple-200/60 space-y-2">
+                    <div class="text-xs font-bold text-purple-800">ほかに相性のよい作品</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${altCards}</div>
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+      }
+
+      const qHTML = DRAMA_QUESTIONS.map((item, qIdx) => {
+        const selectedOpt = state.dramaQuizAnswers[qIdx];
+        const optsHTML = item.options
+          .map((opt, optIdx) => {
+            const active = selectedOpt === optIdx;
+            return `
+              <button
+                type="button"
+                onclick="selectDramaQuizOption(${qIdx}, ${optIdx})"
+                class="text-left p-3.5 rounded-2xl border text-xs sm:text-sm transition ${
+                  active
+                    ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white border-transparent font-bold shadow-2xs'
+                    : 'bg-white text-purple-950 border-pink-200/90 hover:border-pink-400 hover:bg-pink-50/60'
+                }"
+              >
+                ${escapeHTML(opt.label)}
+              </button>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-white/80 border border-pink-100 space-y-3">
+            <div class="text-sm sm:text-base font-extrabold text-purple-950">${escapeHTML(item.q)}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${optsHTML}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        ${resultHTML}
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-purple-800">
+          <span>回答状況：${answeredCount} / 8問</span>
+          <button
+            type="button"
+            onclick="resetDramaQuiz()"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-purple-200 text-purple-800 hover:bg-purple-50 transition"
+          >
+            回答をリセット
+          </button>
+        </div>
+        <div class="space-y-4">${qHTML}</div>
+        <div class="mt-6 flex justify-end">
+          <button
+            type="button"
+            onclick="submitDramaQuiz()"
+            class="px-6 py-3 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 shadow-md transition"
+          >
+            8問の回答で推し作品を診断する
+          </button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+     * 9. 作品追加フォーム処理
+     * ========================================================================= */
+    function handleAddDramaSubmit(event) {
+      event.preventDefault();
+
+      const title = (document.getElementById('new-drama-title')?.value || '').trim();
+      if (!title) {
+        showToast('作品タイトルを入力してください');
+        return;
+      }
+
+      const period = (document.getElementById('new-drama-year')?.value || '').trim() || '2026年';
+      const moodRaw = (document.getElementById('new-drama-mood')?.value || '').trim();
+      const synopsis =
+        (document.getElementById('new-drama-synopsis')?.value || '').trim() ||
+        `${title} のストーリーとキャラクターの魅力を描いた作品。`;
+
+      const mainName = (document.getElementById('new-main-char-name')?.value || '').trim();
+      const mainArchRaw = (document.getElementById('new-main-char-archetype')?.value || '').trim();
+      const mainCast = (document.getElementById('new-main-char-cast')?.value || '').trim();
+      const mainGroup = (document.getElementById('new-main-char-group')?.value || '').trim();
+      const mainDesc = (document.getElementById('new-main-char-desc')?.value || '').trim();
+
+      const subName = (document.getElementById('new-sub-char-name')?.value || '').trim();
+      const subCast = (document.getElementById('new-sub-char-cast')?.value || '').trim();
+      const subGroup = (document.getElementById('new-sub-char-group')?.value || '').trim();
+      const subCategory = (document.getElementById('new-sub-char-category')?.value || '').trim();
+      const subDesc = (document.getElementById('new-sub-char-desc')?.value || '').trim();
+
+      const tags = moodRaw
+        ? moodRaw
+            .split(/[、,・/／\s]+/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : ['甘々・胸キュン'];
+
+      const castList = [];
+      if (mainCast) castList.push({ name: mainCast, group: mainGroup });
+      if (subCast && subCast !== mainCast) castList.push({ name: subCast, group: subGroup });
+
+      const dramaId = `custom-drama-${Date.now()}`;
+      const newDrama = {
+        id: dramaId,
+        title,
+        period,
+        broadcast: 'ユーザー追加作品',
+        castList,
+        tags,
+        synopsis
+      };
+
+      state.customDramas.unshift(newDrama);
+      safeSaveJSON(STORAGE_KEYS.CUSTOM_DRAMAS, state.customDramas);
+
+      if (mainName) {
+        const resolvedArch = GENRE_TYPES.includes(mainArchRaw)
+          ? mainArchRaw
+          : inferNaturalArchetype(mainName, mainDesc, mainCast, state.customMainChars.length);
+        state.customMainChars.unshift({
+          id: `custom-main-${Date.now()}`,
+          name: mainName,
+          archetype: resolvedArch,
+          cast: mainCast,
+          group: mainGroup,
+          drama: title,
+          description: mainDesc || `${title} に登場するメインキャラクター。`
+        });
+        safeSaveJSON(STORAGE_KEYS.CUSTOM_MAIN_CHARS, state.customMainChars);
+      }
+
+      if (subName) {
+        state.customSubChars.unshift({
+          id: `custom-sub-${Date.now()}`,
+          name: subName,
+          cast: subCast,
+          group: subGroup,
+          drama: title,
+          category: subCategory || 'サブキャラ・友人・仲間枠',
+          description: subDesc || `${title} に登場するサブキャラクター。`
+        });
+        safeSaveJSON(STORAGE_KEYS.CUSTOM_SUB_CHARS, state.customSubChars);
+      }
+
+      document.getElementById('add-drama-form')?.reset();
+      updateFooterStats();
+      showToast(`「${title}」を図鑑に追加しました！`);
+      switchTab('dramas');
+    }
+
+    /* =========================================================================
+     * 10. ★推しリスト描画
+     * ========================================================================= */
+    function setFavoriteFilter(filterType) {
+      state.favoriteFilter = filterType;
+      ['all', 'drama', 'main', 'sub'].forEach((k) => {
+        const btn = document.getElementById(`fav-filter-${k}`);
+        if (btn) {
+          btn.classList.toggle('active', k === filterType);
+        }
+      });
+      renderFavorites();
+    }
+
+    function renderFavorites() {
+      const dramas = getAllDramas();
+      const mains = getAllMainCharacters();
+      const subs = getAllSubCharacters();
+
+      const items = state.favorites
+        .map((fav) => {
+          if (fav.type === 'drama') {
+            const d = dramas.find((x) => x.id === fav.id);
+            if (!d) return null;
+            return {
+              type: 'drama',
+              typeLabel: 'BL作品',
+              id: d.id,
+              title: d.title,
+              subtitle: d.period || '',
+              desc: d.synopsis,
+              dramaTitle: d.title
+            };
+          }
+          if (fav.type === 'main') {
+            const m = mains.find((x) => x.id === fav.id);
+            if (!m) return null;
+            return {
+              type: 'main',
+              typeLabel: `メインキャラ（${m.archetype}）`,
+              id: m.id,
+              title: m.name,
+              subtitle: `演：${m.cast || '未設定'} / ${m.drama}`,
+              desc: m.description,
+              dramaTitle: m.drama
+            };
+          }
+          if (fav.type === 'sub') {
+            const s = subs.find((x) => x.id === fav.id);
+            if (!s) return null;
+            return {
+              type: 'sub',
+              typeLabel: 'サブキャラ',
+              id: s.id,
+              title: s.name,
+              subtitle: `演：${s.cast || '未設定'} / ${s.drama}`,
+              desc: s.description,
+              dramaTitle: s.drama
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+
+      const filtered =
+        state.favoriteFilter === 'all'
+          ? items
+          : items.filter((it) => it.type === state.favoriteFilter);
+
+      const label = document.getElementById('favorites-count-label');
+      if (label) {
+        label.textContent = `表示中：${filtered.length}件 / 登録済み：${items.length}件`;
+      }
+
+      const grid = document.getElementById('favorites-grid');
+      if (!grid) return;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">
+            <p class="text-base font-bold text-purple-900">★推しリストにまだ登録がありません</p>
+            <p class="text-xs text-purple-600">作品カードやキャラクターカードの「☆ 推し」ボタンを押して追加しましょう。</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map(
+          (it) => `
+          <article class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
+                  ★ ${escapeHTML(it.typeLabel)}
+                </span>
+                <button
+                  type="button"
+                  onclick="toggleFavorite('${escapeHTML(it.type)}', '${escapeHTML(it.id)}', '${escapeHTML(it.title)}')"
+                  class="text-xs font-bold text-rose-600 hover:underline"
+                >
+                  解除
+                </button>
+              </div>
+              <h3 class="text-lg font-extrabold text-purple-950">${escapeHTML(it.title)}</h3>
+              <p class="text-xs font-semibold text-purple-700">${escapeHTML(it.subtitle)}</p>
+              <p class="text-xs sm:text-sm text-purple-900/85 leading-relaxed">${escapeHTML(it.desc)}</p>
+            </div>
+            <div class="pt-3 border-t border-pink-100 flex justify-end">
+              <button
+                type="button"
+                onclick="jumpToDrama('${escapeHTML(it.dramaTitle)}')"
+                class="text-xs font-bold text-pink-600 hover:text-purple-700 underline underline-offset-2"
+              >
+                作品へ →
+              </button>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    /* =========================================================================
+     * 11. 診断結果・保存履歴モーダル＆テストプレイ検証
+     * ========================================================================= */
+    function openHistoryModal() {
+      renderHistoryModal();
+      document.getElementById('history-modal')?.classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('history-modal')?.classList.add('hidden');
+    }
+
+    function deleteHistoryItem(id) {
+      state.quizHistory = state.quizHistory.filter((h) => h.id !== id);
+      safeSaveJSON(STORAGE_KEYS.QUIZ_HISTORY, state.quizHistory);
+      updateHistoryBadges();
+      renderHistoryModal();
+      showToast('履歴を削除しました');
+    }
+
+    function clearAllHistory() {
+      state.quizHistory = [];
+      safeSaveJSON(STORAGE_KEYS.QUIZ_HISTORY, state.quizHistory);
+      updateHistoryBadges();
+      renderHistoryModal();
+      showToast('すべての診断履歴を削除しました');
+    }
+
+    function renderHistoryModal() {
+      const container = document.getElementById('history-list-container');
+      if (!container) return;
+
+      if (!state.quizHistory.length) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-xs sm:text-sm text-purple-700">
+            まだ保存された診断結果はありません。8問診断を完了すると自動で履歴に保存されます。
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.quizHistory
+        .map(
+          (h) => `
+          <div class="p-4 rounded-2xl bg-white border border-pink-100 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px] text-purple-600 font-semibold">
+              <span>${escapeHTML(h.kind)}</span>
+              <span>${escapeHTML(h.createdAt)}</span>
+            </div>
+            <div class="text-sm sm:text-base font-extrabold text-purple-950">${escapeHTML(h.headline)}</div>
+            ${h.detail ? `<div class="text-xs text-purple-700">${escapeHTML(h.detail)}</div>` : ''}
+            <div class="pt-1 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onclick="copyTextToClipboard('${escapeHTML(h.shareText || h.headline)}')"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-800 hover:bg-purple-100 transition"
+              >
+                コピー
+              </button>
+              <button
+                type="button"
+                onclick="shareResultText('${escapeHTML(h.shareText || h.headline)}')"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-pink-50 text-pink-700 hover:bg-pink-100 transition"
+              >
+                共有
+              </button>
+              <button
+                type="button"
+                onclick="deleteHistoryItem('${escapeHTML(h.id)}')"
+                class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 transition"
+              >
+                削除
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function closeTestModal() {
+      document.getElementById('test-modal')?.classList.add('hidden');
+    }
+
+    function runTestPlay() {
+      const dramas = getAllDramas();
+      const mains = getAllMainCharacters();
+      const subs = getAllSubCharacters();
+
+      const checks = [
+        {
+          ok: dramas.length >= 50,
+          label: `BL作品データ件数チェック（現在：${dramas.length}作品）`
+        },
+        {
+          ok: mains.length >= 100,
+          label: `メインキャラデータ件数チェック（現在：${mains.length}キャラ）`
+        },
+        {
+          ok: subs.length >= 50,
+          label: `サブキャラデータ件数チェック（現在：${subs.length}キャラ）`
+        },
+        {
+          ok: mains.every((c) => GENRE_TYPES.includes(c.archetype)),
+          label: '全メインキャラの系統（GENRE_TYPES）整合性チェック'
+        },
+        {
+          ok: MAIN_CHAR_QUESTIONS.length === 8 && SUB_CHAR_QUESTIONS.length === 8 && DRAMA_QUESTIONS.length === 8,
+          label: '推しキャラ診断（メイン8問・サブ8問）＆推し作品診断（8問）構成チェック'
+        }
+      ];
+
+      const container = document.getElementById('test-report-container');
+      if (container) {
+        container.innerHTML = checks
+          .map(
+            (c) => `
+            <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-2 ${
+              c.ok ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-900'
+            }">
+              <span class="font-bold">${escapeHTML(c.label)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                c.ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+              }">${c.ok ? 'PASS' : 'CHECK'}</span>
+            </div>
+          `
+          )
+          .join('');
+      }
+      document.getElementById('test-modal')?.classList.remove('hidden');
+    }
+
+    function updateFooterStats() {
+      const el = document.getElementById('footer-stats');
+      if (!el) return;
+      const dCount = getAllDramas().length;
+      const mCount = getAllMainCharacters().length;
+      const sCount = getAllSubCharacters().length;
+      const fCount = state.favorites.length;
+      el.textContent = `作品 ${dCount} ／ メインキャラ ${mCount} ／ サブキャラ ${sCount} ／ ★推し ${fCount}`;
+    }
+
+    /* =========================================================================
+     * 12. 初期化イベント登録
+     * ========================================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      const globalInput = document.getElementById('global-search-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (globalInput) {
+        globalInput.addEventListener('input', (e) => {
+          state.globalSearch = e.target.value || '';
+          if (clearBtn) {
+            clearBtn.classList.toggle('hidden', state.globalSearch.length === 0);
+          }
+          renderCurrentSection();
+        });
+      }
+
+      document.getElementById('drama-cast-search')?.addEventListener('input', () => renderDramas());
+      document.getElementById('main-cast-search')?.addEventListener('input', () => renderMainCharacters());
+      document.getElementById('sub-cast-search')?.addEventListener('input', () => renderSubCharacters());
+
+      updateHistoryBadges();
+      updateFooterStats();
+      switchTab('dramas');
+    });
+  </script>
+</body>
+</html>
